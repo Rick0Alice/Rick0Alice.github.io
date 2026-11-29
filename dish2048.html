@@ -1,0 +1,2109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>培养皿 2048 · 过载</title>
+<style>
+  :root{
+    --bg:#04090c;
+    --ink:#c8ece8;
+    --dim:#5d8f8b;
+    --line:rgba(110,255,230,.14);
+    --glow:#5ff0d2;
+    --warn:#ff7a6b;
+    --gold:#ffe07a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+  body{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans SC","PingFang SC",monospace;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(60% 50% at 50% 42%,rgba(40,120,120,.12),transparent 70%),
+      radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.7),transparent 60%),
+      var(--bg);
+  }
+  #app{
+    position:relative;
+    width:100%;max-width:520px;
+    height:min(100dvh,940px);
+    display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  @media (min-width:820px){
+    #app{max-width:700px}
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;
+    padding:2px 2px 0;
+    font-size:11px;letter-spacing:.08em;color:var(--dim);
+  }
+  .stat{display:flex;flex-direction:column;gap:2px;min-width:64px}
+  .stat b{font-size:17px;letter-spacing:.02em;color:var(--ink);font-weight:600;line-height:1}
+  .stat em{font-style:normal;font-size:10px;letter-spacing:.04em;color:rgba(120,170,165,.9)}
+  .stat.mid{align-items:center}
+  .stat.mid b{font-size:20px}
+  .stat.mid em{color:rgba(255,224,122,.75)}
+  .stat.right{align-items:flex-end}
+  #colony.hot b{color:var(--warn)}
+  #tempBtn{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(95,240,210,.08);border:1px solid var(--line);
+    color:var(--ink);font:inherit;font-size:12px;letter-spacing:.06em;
+    padding:7px 10px;border-radius:999px;cursor:pointer;
+  }
+  #tempBtn i{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
+  #tempBtn[data-t="0"] i{background:#6ea8ff;box-shadow:0 0 8px #6ea8ff}
+  #tempBtn[data-t="2"] i{background:#ff9a63;box-shadow:0 0 8px #ff9a63}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  footer{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0 2px;
+  }
+  .heatwrap{position:relative;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:6px}
+  .heatline{display:flex;align-items:baseline;gap:7px;font-size:11px;letter-spacing:.08em;color:var(--dim)}
+  .heatline b{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.02em}
+  .heatline i{font-style:normal;font-size:11px;color:var(--gold)}
+  .heatline .batch{margin-left:auto;font-size:10.5px;color:rgba(120,170,165,.85)}
+  .heatbar{position:relative;height:7px;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.07) 0 80%,rgba(255,77,94,.26) 80% 100%)}
+  .heatbar i{display:block;height:100%;width:0%;border-radius:999px;background:#5ff0d2;transition:width .1s linear,background .2s}
+  .barfloat{position:absolute;right:4px;top:-11px;font-size:12px;font-weight:700;letter-spacing:.02em;pointer-events:none;animation:bfUp .95s ease-out forwards;text-shadow:0 0 10px rgba(0,0,0,.85)}
+  @keyframes bfUp{0%{opacity:0;transform:translateY(5px)}18%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+  #vent{
+    font:inherit;font-size:12px;letter-spacing:.06em;
+    color:var(--ink);background:rgba(255,180,110,.09);
+    border:1px solid rgba(255,190,120,.35);border-radius:999px;
+    padding:8px 15px;cursor:pointer;
+    transition:opacity .2s,background .2s;
+  }
+  #vent.cool{opacity:.35;cursor:not-allowed;background:rgba(255,255,255,.04);border-color:var(--line)}
+  #vent.need{animation:ventPulse 1.05s ease-in-out infinite}
+  @keyframes ventPulse{0%,100%{box-shadow:0 0 0 rgba(255,150,90,0)}50%{box-shadow:0 0 20px rgba(255,150,90,.5);border-color:rgba(255,200,130,.9)}}
+  #helpBtn{
+    width:27px;height:27px;padding:0;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    color:var(--dim);font:inherit;font-size:12px;line-height:1;
+  }
+  #rules{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(3,8,10,.9);backdrop-filter:blur(4px);padding:22px;z-index:6;
+  }
+  #rules.show{display:flex}
+  #rules .card{gap:11px;align-items:flex-start;text-align:left;max-width:330px}
+  #rules h2{margin:0 0 2px;font-size:15px;letter-spacing:.1em;font-weight:600;color:var(--ink)}
+  #rules .row{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--dim)}
+  #rules .row em{font-style:normal;color:var(--ink)}
+  #rules .k{flex:0 0 auto;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#04100e;background:var(--glow);margin-top:1px}
+  #toast{
+    position:absolute;left:50%;bottom:50px;transform:translate(-50%,10px);
+    background:rgba(6,18,22,.92);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;font-size:12px;letter-spacing:.06em;
+    color:var(--ink);opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #coach{
+    position:absolute;left:50%;bottom:8px;transform:translate(-50%,8px);
+    max-width:94%;
+    background:rgba(6,18,22,.94);border:1px solid rgba(255,224,122,.3);
+    padding:7px 13px;border-radius:999px;font-size:12px;letter-spacing:.05em;
+    color:#ffe8a8;opacity:0;pointer-events:none;transition:.28s;white-space:nowrap;
+    text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.55);
+  }
+  #coach.show{opacity:1;transform:translate(-50%,0)}
+  #keepBtn{
+    position:absolute;left:50%;bottom:88px;transform:translate(-50%,10px);
+    font:inherit;font-size:12.5px;letter-spacing:.06em;color:#04100e;
+    background:linear-gradient(180deg,#ffe07a,#ffc147);border:0;border-radius:999px;
+    padding:9px 18px;cursor:pointer;opacity:0;pointer-events:none;transition:.25s;
+    box-shadow:0 0 24px rgba(255,193,71,.45);
+  }
+  #keepBtn.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #overlay{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(3,8,10,.82);backdrop-filter:blur(3px);
+    text-align:center;padding:24px;
+  }
+  #overlay.show{display:flex}
+  .card{display:flex;flex-direction:column;gap:14px;align-items:center;max-width:300px}
+  .card h1{margin:0;font-size:22px;letter-spacing:.12em;font-weight:600}
+  .card p{margin:0;font-size:12.5px;line-height:1.9;color:var(--dim);letter-spacing:.04em;white-space:pre-line}
+  .card .tip{font-size:11.5px;line-height:1.7;color:rgba(255,224,122,.62);letter-spacing:.03em}
+  .card .val{font-size:40px;letter-spacing:.04em;color:var(--gold);text-shadow:0 0 24px rgba(255,224,122,.45)}
+  .card button{
+    font:inherit;font-size:13px;letter-spacing:.08em;
+    padding:11px 26px;border-radius:999px;cursor:pointer;
+    color:#04100e;background:linear-gradient(180deg,#8effe4,#4dd9bd);
+    border:0;box-shadow:0 0 24px rgba(95,240,210,.35);
+  }
+  .card .backs{
+    margin-top:-2px;font-size:10.5px;letter-spacing:.1em;text-decoration:none;
+    color:rgba(150,190,184,.58);border-bottom:1px solid rgba(150,190,184,.18);padding-bottom:2px;
+  }
+  .card .backs:hover{color:rgba(200,240,232,.9);border-bottom-color:rgba(200,240,232,.45)}
+  .card button.ghost{
+    background:transparent;color:var(--dim);border:1px solid var(--line);box-shadow:none;
+  }
+  @media (max-height:700px){
+    header .stat b{font-size:15px}
+    #coach{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="stat" id="colony"><span>菌落</span><b><span id="colN">0</span>/<span id="colMax">26</span></b><em>最高 <span id="bestCell">1</span><span id="goalTxt"></span></em></div>
+    <div class="stat mid"><span id="scoreLbl">得分 ×1.3</span><b id="score">0</b><em id="record">纪录 0</em></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button id="helpBtn" title="玩法">?</button>
+      <button id="tempBtn" data-t="1" title="难度与得分倍率"><i></i><span id="tempTxt">温</span></button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="dish"></canvas>
+    <div id="coach"></div>
+    <button id="keepBtn">收成 · 带走这皿</button>
+    <div id="toast"></div>
+    <div id="rules">
+      <div class="card">
+        <h2>这皿怎么养</h2>
+        <div class="row"><span class="k">1</span><span>把两只 <em>同数字</em> 的细胞拖到一起，合成一只翻倍的。</span></div>
+        <div class="row"><span class="k">2</span><span>每合一次就 <em>升温</em>。越热皿壁收得越紧：地方变小，<em>能装的细胞也变少</em>。热到 <em>100</em> 整皿爆掉。</span></div>
+        <div class="row"><span class="k">3</span><span>热到 <em>80</em> 才排得动：烧掉<em>最大</em>的一只，换 −30 热。保命用，不是回血。</span></div>
+        <div class="row"><span class="k">4</span><span>一段出 <em>40 芽</em>。养到<em>目标</em>就能「收成」，带着整皿接着养下一段：目标翻倍，热上限更低。</span></div>
+        <button id="rulesClose">知道了</button>
+        <a class="backs" href="/">← 回方寸工作台</a>
+      </div>
+    </div>
+    <div id="overlay">
+      <div class="card">
+        <div class="val" id="ovVal">—</div>
+        <h1 id="ovTitle">培养皿过载</h1>
+        <p id="ovText"></p>
+        <p id="ovTip" class="tip"></p>
+        <button id="ovBtn">重新接种</button>
+        <button class="ghost" id="ovBtn2">继续观察</button>
+        <a class="backs" href="/">← 回方寸工作台</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="heatwrap">
+      <div class="heatline"><span>热</span><b id="heatN">0</b><i id="multTxt">×1.00</i><span class="batch" id="batchTxt">剩 40 芽</span></div>
+      <div class="heatbar"><i id="heatBar"></i></div>
+    </div>
+    <button id="vent">排气</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const CAP = 22;
+  const WANDER = [16, 28, 46];
+  const SPAWN_T = [4.6, 3.2, 2.4];
+  const BASE_START_HEAT = 30;  // 第一段带着余温开局：偏热，但不是死局
+  const BASE_HEAT_MAX = 100;   // 第一段热到 100 就爆皿
+  let START_HEAT = BASE_START_HEAT;   // 每段会变：越往后开局越热
+  let HEAT_MAX = BASE_HEAT_MAX;       // 每段会变：越往后上限越低
+  const HEAT_MULT = 1.25;    // 热满时得分倍率 ×2.25（在爆之前把热顶到最高最划算）
+  const VENT_RELIEF = 30;    // 一次排气降多少热
+  const VENT_MIN = 80;       // 皿压不够阀打不开：热到 80 才排得动
+  const VENT_COOL = 0.9;     // 排气阀回压，防止连点
+  const BATCH = 40;          // 一批固定出芽次数：跑完就结算，热气只能让它提前爆
+  const DIFF_MULT = [1.0, 1.3, 1.7];
+  const DIG = 2.5;      // 每只细胞自己的消化冷却
+  const UNRIPE = 4.5;   // 刚分裂出来的两半要「熟」这么久才能再融合
+  const CALL_CD = 8;    // 「分泌信号」的冷却
+  const TEMP_NAME = ['冷', '温', '热'];
+
+  // 每局结算给一条「下一局可以试试」的小提示：技巧靠自己去发现，不靠教程
+  const TIPS = [
+    '大数字一次合，比十次小合值钱得多',
+    '2.4 秒内接着合，算连合加分',
+    '冲击波能把旁边的细胞推过来',
+    '热到 80 才排气，烧的是最大的一只',
+    '虚线圈是下一只的落点，先给它留个伴',
+  ];
+
+  const COLOR = {
+    1:'#7ff3ff', 2:'#5cd8ff', 4:'#63a9ff', 8:'#8b8cff', 16:'#b47cff',
+    32:'#dd6cf2', 64:'#ff6fca', 128:'#ff7a9c', 256:'#ff9a63',
+    512:'#ffc147', 1024:'#ffe66b', 2048:'#c6ff8a', 4096:'#ffffff'
+  };
+
+  const canvas = document.getElementById('dish');
+  const ctx = canvas.getContext('2d');
+  const bg = document.createElement('canvas');
+  const bctx = bg.getContext('2d');
+
+  let W = 0, H = 0, cx = 0, cy = 0, R = 0, Rplay = 0, R0 = 12, dpr = 1;
+
+  const state = {
+    cells: [], wells: [], pulses: [], parts: [], texts: [],
+    callCd: 0,
+    next: null,
+    temp: 1,
+    spawnT: 3.2,
+    mold: null, moldT: 42,
+    t: 0,
+    best: 1,
+    merges: 0,
+    combo: 0, comboUntil: 0,
+    call: null, seen: {}, tips: {},
+    flash: 0,
+    over: false,
+    won: false,
+    paused: false,
+    // —— 过载层：热度 / 得分 / 纪录 / 一局状态 ——
+    heat: 0,
+    heatTotal: 0,
+    score: 0,
+    record: 0,
+    chainMax: 0,
+    ventLock: 0,
+    overReason: '',
+    left: BATCH,
+    seg: 1,
+    goal: 64,
+    carried: 0,
+    quake: 0,
+    squeeze: 0,
+    runId: 0,
+  };
+  try { state.record = Number(localStorage.getItem('dish2048.record')) || 0; } catch (e) {}
+
+  let hover = null;
+  let hoverCell = null;
+  let drag = null;        // 正在按住拖拽的细胞
+  let dragTarget = null;  // 指针下面可以连的那只
+  let armed = null;       // 点了一下选中的细胞，等第二下
+  let ac = null;
+
+  /* ---------- audio (synthesized, no assets) ---------- */
+  function audioInit(){
+    if (ac) return;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  }
+  function blip(level, vol = 0.16, dur = 0.13){
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    const f = 150 * Math.pow(1.19, level);
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t0);
+    o.frequency.exponentialRampToValueAtTime(f * 1.6, t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function thud(){
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(90, t0);
+    o.frequency.exponentialRampToValueAtTime(40, t0 + 0.25);
+    g.gain.setValueAtTime(0.18, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + 0.32);
+  }
+
+  /* ---------- helpers ---------- */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const rFor = v => R0 * Math.pow(1.19, Math.log2(v));
+  const colOf = v => COLOR[v] || '#ffffff';
+  const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  function alpha(hex, a){
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+  }
+
+  /* ---------- layout ---------- */
+  function resize(){
+    const box = canvas.parentElement.getBoundingClientRect();
+    const S = Math.max(240, Math.floor(Math.min(box.width, box.height)));
+    W = S; H = S;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = S + 'px';
+    canvas.style.height = S + 'px';
+    canvas.style.left = Math.round((box.width - S) / 2) + 'px';
+    canvas.style.top = Math.round((box.height - S) / 2) + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const size = S;
+    R = size * 0.44;
+    Rplay = R;
+    cx = W / 2;
+    cy = H / 2;
+    R0 = Math.max(11.5, R * 0.078);   // 细胞比上一版大 40%：一皿装得下、推得动
+
+    for (const c of state.cells){
+      c.r = rFor(c.val);
+      keepInside(c);
+    }
+    paintBG();
+  }
+
+  let rzT = 0;
+  const ro = new ResizeObserver(() => {
+    clearTimeout(rzT);
+    rzT = setTimeout(resize, 80);
+  });
+  ro.observe(canvas.parentElement);
+
+  function keepInside(c){
+    const dx = c.x - cx, dy = c.y - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const max = Rplay - c.r - 2;
+    if (d > max){ c.x = cx + dx / d * max; c.y = cy + dy / d * max; }
+  }
+
+  // 皿壁收进去，能装的就变少：热度直接吃掉你的容量
+  function capNow(){
+    if (!R) return CAP;
+    return Math.max(10, Math.round(CAP * Math.sqrt(clamp(Rplay / R, 0.2, 1))));
+  }
+
+  /* ---------- background (agar dish) ---------- */
+  function paintBG(){
+    bg.width = Math.round(W * dpr);
+    bg.height = Math.round(H * dpr);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+
+    // dish body
+    const g = bctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
+    g.addColorStop(0, '#0e2b31');
+    g.addColorStop(0.55, '#081c22');
+    g.addColorStop(0.92, '#061217');
+    g.addColorStop(1, '#040c10');
+    bctx.beginPath(); bctx.arc(cx, cy, R, 0, TAU);
+    bctx.fillStyle = g; bctx.fill();
+
+    // agar grain
+    bctx.save();
+    bctx.beginPath(); bctx.arc(cx, cy, R - 1, 0, TAU); bctx.clip();
+    for (let i = 0; i < 2200; i++){
+      const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * R * 0.985;
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      const s = Math.random() < 0.9 ? 0.7 : 1.6;
+      bctx.fillStyle = `rgba(${100 + Math.random()*80|0},${210 + Math.random()*40|0},${190 + Math.random()*50|0},${Math.random()*0.05})`;
+      bctx.beginPath(); bctx.arc(x, y, s, 0, TAU); bctx.fill();
+    }
+    // faint concentric agar rings
+    for (let i = 1; i <= 4; i++){
+      bctx.beginPath();
+      bctx.arc(cx, cy, R * (0.18 * i + 0.05), 0, TAU);
+      bctx.strokeStyle = 'rgba(110,255,230,0.022)';
+      bctx.lineWidth = 1;
+      bctx.stroke();
+    }
+    bctx.restore();
+
+    // inner shadow
+    const sh = bctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+    sh.addColorStop(0, 'rgba(0,0,0,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,0.55)');
+    bctx.beginPath(); bctx.arc(cx, cy, R, 0, TAU);
+    bctx.fillStyle = sh; bctx.fill();
+
+    // rim
+    bctx.beginPath(); bctx.arc(cx, cy, R, 0, TAU);
+    bctx.strokeStyle = 'rgba(120,255,235,0.20)';
+    bctx.lineWidth = 1.6; bctx.stroke();
+
+    bctx.beginPath(); bctx.arc(cx, cy, R - 5, 0, TAU);
+    bctx.strokeStyle = 'rgba(120,255,235,0.055)';
+    bctx.lineWidth = 1; bctx.stroke();
+
+    // rim highlight
+    bctx.beginPath();
+    bctx.arc(cx, cy, R - 1.2, Math.PI * 1.08, Math.PI * 1.42);
+    bctx.strokeStyle = 'rgba(200,255,245,0.30)';
+    bctx.lineWidth = 2.2; bctx.stroke();
+
+    // condensation
+    for (let i = 0; i < 11; i++){
+      const a = rand(0, TAU), rr = R * rand(0.86, 0.96);
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      const r = rand(1.6, 4.2);
+      bctx.beginPath(); bctx.arc(x, y, r, 0, TAU);
+      bctx.fillStyle = 'rgba(190,255,245,0.07)'; bctx.fill();
+      bctx.beginPath(); bctx.arc(x - r * 0.3, y - r * 0.35, r * 0.34, 0, TAU);
+      bctx.fillStyle = 'rgba(255,255,255,0.20)'; bctx.fill();
+    }
+  }
+
+  /* ---------- cells ---------- */
+  function makeCell(x, y, val){
+    return {
+      x, y, vx: 0, vy: 0,
+      val, r: rFor(val),
+      ang: Math.random() * TAU,
+      seed: Math.random() * TAU,
+      pop: 0, born: 0, dead: false,
+      age: 0, splitT: 0, splitNow: false, docT: 0,
+      dig: 0, heat: 0, unripe: 0, hot: 0, link: null, linkT: 0,
+      splitAt: 13 + Math.random() * 9
+    };
+  }
+
+  function addCell(x, y, val){
+    const c = makeCell(x, y, val);
+    state.cells.push(c);
+    return c;
+  }
+
+  function rollSpawnVal(){
+    if (state.call && state.call.t > 0) return state.call.val;
+    // 一批之内，菌群会「成熟」：越往后出芽的数字越大
+    const done = BATCH - state.left;
+    if (done < 14){
+      if (state.cells.length && Math.random() < 0.4){
+        // 早期只复刻小数字，方便凑对
+        const small = state.cells.filter(c => c.val <= 4);
+        if (small.length && Math.random() < 0.7) return small[(Math.random() * small.length) | 0].val;
+      }
+      return Math.random() < 0.82 ? 1 : 2;
+    }
+    if (done < 26) return Math.random() < 0.35 ? 1 : Math.random() < 0.6 ? 2 : 4;
+    if (done < 36) return Math.random() < 0.5 ? 4 : 8;
+    return Math.random() < 0.5 ? 8 : 16;
+  }
+
+  function spotFree(x, y, r){
+    for (const c of state.cells){
+      if (Math.hypot(c.x - x, c.y - y) < c.r + r + 8) return false;
+    }
+    if (state.mold && Math.hypot(state.mold.x - x, state.mold.y - y) < state.mold.r + r + 18) return false;
+    if (Math.hypot(x - cx, y - cy) > Rplay - r - 4) return false;
+    return true;
+  }
+
+  function freeSpot(r){
+    for (let tries = 0; tries < 18; tries++){
+      const a = Math.random() * TAU;
+      const rr = Math.sqrt(Math.random()) * Math.max(20, Rplay * 0.82);
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (spotFree(x, y, r)) return { x, y };
+    }
+    return null;
+  }
+
+  // 出芽预告：提前定好下一个是谁、落在哪，玩家可以据此布置
+  function planNext(){
+    const val = rollSpawnVal();
+    const spot = freeSpot(rFor(val));
+    state.next = {
+      val, x: spot ? spot.x : null, y: spot ? spot.y : null,
+      fromCall: !!(state.call && state.call.t > 0)
+    };
+  }
+
+  function spawnCell(){
+    const plan = state.next;
+    const val = plan ? plan.val : rollSpawnVal();
+    const r = rFor(val);
+
+    let x = null, y = null;
+    // 先落在预告的位置上；那儿要是被占了，就贴着它找个最近的空位，别跳太远
+    if (plan && plan.x != null && spotFree(plan.x, plan.y, r)){ x = plan.x; y = plan.y; }
+    if (x === null && plan && plan.x != null){
+      for (let ring = 1; ring <= 6 && x === null; ring++){
+        for (let k = 0; k < 8; k++){
+          const ang = k / 8 * TAU;
+          const px = plan.x + Math.cos(ang) * ring * (r + 6);
+          const py = plan.y + Math.sin(ang) * ring * (r + 6);
+          if (spotFree(px, py, r)){ x = px; y = py; break; }
+        }
+      }
+    }
+    if (x === null){
+      const s = freeSpot(r);
+      if (s){ x = s.x; y = s.y; }
+    }
+    if (x === null){
+      const a = Math.random() * TAU;
+      x = cx + Math.cos(a) * (Rplay - r - 8);
+      y = cy + Math.sin(a) * (Rplay - r - 8);
+    }
+
+    if (state.call) state.call = null;
+    const c = addCell(x, y, val);
+    c.vx = rand(-14, 14); c.vy = rand(-14, 14);
+    c.born = 0.55;
+    planNext();
+    return c;
+  }
+
+  function burst(x, y, color, n, speed = 1){
+    for (let i = 0; i < n; i++){
+      const a = Math.random() * TAU, s = rand(18, 70) * speed;
+      state.parts.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        r: rand(1.2, 3.4), life: rand(0.35, 0.8), max: 0.8, color
+      });
+    }
+  }
+
+  function pulseAt(x, y, r, color){
+    state.pulses.push({ x, y, r0: r * 0.8, r1: r * 3.1, life: 0.55, max: 0.55, color });
+  }
+
+  /* ---------- merge ---------- */
+  function chainMagnet(nc){
+    const power = 70 * [1, 1.15, 1.45][state.temp];
+    for (const c of state.cells){
+      if (c === nc || c.dead || c.val !== nc.val) continue;
+      const dx = nc.x - c.x, dy = nc.y - c.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < R * 0.62){
+        const k = power * (1 - d / (R * 0.62));
+        c.vx += dx / d * k; c.vy += dy / d * k;
+      }
+    }
+  }
+
+  // 融合冲击波：不只自己变，整圈的细胞都被推开——这一下要有重量
+  function shock(nv, x, y){
+    const power = 110 + 72 * Math.log2(nv);
+    for (const c of state.cells){
+      if (c.dead) continue;
+      const dx = c.x - x, dy = c.y - y;
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = (rFor(nv) + c.r) * 2.3;
+      if (d >= reach) continue;
+      const k = power * (1 - d / reach);
+      c.vx += dx / d * k; c.vy += dy / d * k;
+    }
+    state.quake = Math.max(state.quake, Math.min(1, 0.12 + Math.log2(nv) / 11));
+  }
+
+  function doMerges(){
+    const list = [];
+    for (let i = 0; i < state.cells.length; i++){
+      const a = state.cells[i];
+      if (a.dead || a.val >= 4096) continue;
+      for (let j = i + 1; j < state.cells.length; j++){
+        const b = state.cells[j];
+        if (b.dead || b.val !== a.val || a.unripe > 0 || b.unripe > 0) continue;
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < (a.r + b.r) * 1.06){ list.push([a, b]); break; }
+      }
+    }
+    if (!list.length) return;
+
+    for (const [a, b] of list){
+      if (a.dead || b.dead) continue;
+      a.dead = b.dead = true;
+
+      const nv = a.val * 2;
+      const nx = (a.x + b.x) / 2, ny = (a.y + b.y) / 2;
+      const nc = addCell(nx, ny, nv);
+      nc.pop = 1.4;
+      nc.vx = (a.vx + b.vx) * 0.5;
+      nc.vy = (a.vy + b.vy) * 0.5;
+      nc.age = 0; nc.splitT = 0;
+      nc.hot = 1.7;   // 连击窗口：刚合出来的这只还能马上再连一次
+
+      // 融合是唯一的「变年轻」机会：旧细胞不再分裂
+      for (const c of state.cells){
+        if (c === nc || c.dead || c.val !== nv) continue;
+        c.age = Math.min(c.age, 4);
+      }
+
+      state.merges++;
+      if (nv > state.best) state.best = nv;
+
+      // 连锁合并：2.4 秒内再合一次就算一次连击
+      const combo = (state.combo > 0 && state.t < state.comboUntil) ? state.combo + 1 : 1;
+      state.combo = combo;
+      state.comboUntil = state.t + 2.4;
+      if (combo > state.chainMax) state.chainMax = combo;
+
+      // 得分：热越高倍率越高（先按融合前的热算），连击再叠一层，难度再叠一层
+      const mult = 1 + state.heat / HEAT_MAX * HEAT_MULT;
+      const gain = Math.round(nv * mult * (1 + 0.4 * (combo - 1)) * DIFF_MULT[state.temp]);
+      state.score += gain;
+      bumpScore();
+
+      // 发热：每一次融合都升温，越大越烫。热只有一个去处——排气
+      addHeat(0.8 + 0.7 * Math.log2(nv));
+      if (combo >= 2) coachStep(2, '再合一次算「连合」：得分更高', 2.6);
+      coachStep(1, '合并会升温 · 热到 100 就爆', 3.2);
+
+      const col = colOf(nv);
+      burst(nx, ny, col, 10 + Math.min(10, combo * 2), 1 + combo * 0.12);
+      pulseAt(nx, ny, nc.r, col);
+      chainMagnet(nc);
+      shock(nv, nx, ny);
+      blip(Math.log2(nv) + combo * 0.6, 0.15, 0.13);
+      thud();
+
+      floatText(nx, ny - nc.r * 0.8, '+' + fmt(gain) + (mult > 1.05 ? ' ×' + mult.toFixed(1) : ''), mult >= 1.6 ? '#ffd166' : '#ffe66b');
+      if (combo >= 2) floatText(nx, ny + nc.r * 1.6, '连合 ×' + combo, '#ffe66b');
+      if (nv >= 64) state.flash = Math.max(state.flash, nv >= 256 ? 1 : 0.55);
+      paintHUD();
+      if (!state.seen[nv]){
+        state.seen[nv] = true;
+        if (nv >= 4) floatText(nx, ny + nc.r * 2.4, '首株 ' + nv, '#c6ff8a');
+      }
+
+      if (nv >= 2048 && !state.won){ state.won = true; milestone2048(); }
+      if (state.over) break;
+    }
+    state.cells = state.cells.filter(c => !c.dead);
+  }
+
+  /* ---------- 所有操作都落在「哪一只细胞」上 ---------- */
+  // 投喂的代价：大数字被「催熟」，离分裂更近
+  function heatSplit(c, quiet){
+    if (c.val < 8) return;
+    c.age += 2;
+    if (c.splitT > 0) c.splitT = Math.max(0.3, c.splitT - 1);
+    if (!quiet) floatText(c.x, c.y - c.r - 20, '催熟 −2s', '#ffc98a');
+  }
+
+  /* ---------- 精准投喂：点细胞，它自己去找同类 ---------- */
+  function pickCell(p){
+    let best = null, bk = Infinity;
+    for (const c of state.cells){
+      if (c.dead) continue;
+      const d = Math.hypot(c.x - p.x, c.y - p.y);
+      if (d > c.r + 12) continue;
+      // 按「点在它身上的比例」判定，紧挨着的一圈细胞里也能点中想要的那只
+      const k = d / c.r;
+      if (k < bk){ bk = k; best = c; }
+    }
+    return best;
+  }
+
+  function canLink(a, b){
+    return !!a && !!b && a !== b && !a.dead && !b.dead &&
+      a.val === b.val && a.dig <= 0 && a.unripe <= 0 && b.unripe <= 0;
+  }
+
+  // 只有「你亲手指定的这一对」才会合，系统不再替你挑最近的同类
+  function linkCells(a, b){
+    if (state.over) return false;
+    if (!canLink(a, b)) return false;
+
+    const chain = a.hot > 0;
+    a.dig = chain ? 0 : DIG;   // 连击窗口内不消化，可以马上再连
+    a.heat = 0.5;
+    heatSplit(a);
+
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const a1 = Math.atan2(my - a.y, mx - a.x);
+    const a2 = Math.atan2(my - b.y, mx - b.x);
+    const push = chain ? 132 : 96;
+    a.vx += Math.cos(a1) * push; a.vy += Math.sin(a1) * push;
+    b.vx += Math.cos(a2) * push; b.vy += Math.sin(a2) * push;
+    a.link = b; b.link = a;
+    a.linkT = b.linkT = 1.6;
+    state.wells.push({
+      x: mx, y: my,
+      r: Math.max(26, (a.r + b.r) * 1.2),
+      life: 2.6, max: 2.6, strength: 250
+    });
+    pulseAt(a.x, a.y, a.r * 1.4, '#8ffff0');
+    pulseAt(b.x, b.y, b.r * 1.4, '#8ffff0');
+    blip(2, 0.08, 0.1);
+    return true;
+  }
+
+  // 拖到空处：分泌信号，下一次出芽必是这只的数字（有冷却）
+  function signalCell(c){
+    if (c.dig > 0){
+      floatText(c.x, c.y - c.r - 8, '消化 ' + c.dig.toFixed(1) + 's', '#8fb6b2');
+      return false;
+    }
+    if (state.callCd > 0){
+      toast('信号冷却 ' + Math.ceil(state.callCd) + ' 秒');
+      return false;
+    }
+    state.call = { val: c.val, t: 5 };
+    state.callCd = CALL_CD;
+    planNext();
+    c.dig = DIG; c.heat = 0.5;
+    heatSplit(c, true);
+    pulseAt(c.x, c.y, c.r * 2.2, '#8ffff0');
+    burst(c.x, c.y, '#8ffff0', 8, 0.7);
+    floatText(c.x, c.y - c.r - 6, '分泌信号', '#8ffff0');
+    blip(3, 0.09, 0.22);
+    paintHUD();
+    return true;
+  }
+
+  // 指针压在哪只身上就选哪只：拖到谁就是谁，不看远近
+  function pickLinkTarget(p, from){
+    let best = null, bk = Infinity;
+    for (const c of state.cells){
+      if (c === from || c.dead || c.val !== from.val || c.unripe > 0) continue;
+      const d = Math.hypot(c.x - p.x, c.y - p.y);
+      if (d > c.r + 16) continue;
+      const k = d / c.r;
+      if (k < bk){ bk = k; best = c; }
+    }
+    return best;
+  }
+
+  function floatText(x, y, txt, color){
+    state.texts.push({ x, y, txt, color, life: 0.95, max: 0.95 });
+  }
+
+  function cycleTemp(){
+    state.temp = (state.temp + 1) % 3;
+    const b = document.getElementById('tempBtn');
+    b.dataset.t = state.temp;
+    document.getElementById('tempTxt').textContent = TEMP_NAME[state.temp];
+    toast(state.temp === 0 ? '低温：出芽慢，得分 ×1.0' : state.temp === 1 ? '常温：均衡，得分 ×1.3' : '高温：出芽快，得分 ×1.7');
+    paintHUD();
+  }
+
+  /* ---------- 过载：热 / 排气 / 一局结算 ---------- */
+  // 热只有一个来源（融合）和一个去处（排气）：每一次变动都在条上标出来
+  function barFloat(txt, col){
+    const wrap = document.querySelector('.heatwrap');
+    if (!wrap) return;
+    const el = document.createElement('div');
+    el.className = 'barfloat';
+    el.textContent = txt;
+    el.style.color = col;
+    el.style.right = (4 + Math.random() * 26) + 'px';
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function addHeat(d){
+    const before = state.heat;
+    state.heat = clamp(state.heat + d, 0, HEAT_MAX);
+    const delta = Math.round(state.heat - before);
+    if (delta) barFloat((delta > 0 ? '+' : '−') + Math.abs(delta) + ' 热', delta > 0 ? '#ff9a63' : '#8fffe0');
+    if (d > 0){
+      state.heatTotal += d;
+      state.squeeze = Math.min(1.6, state.squeeze + 0.85);
+    }
+    if (state.heat >= HEAT_MAX) endRun('burst');
+  }
+
+  function biggestCell(){
+    let big = null;
+    for (const c of state.cells){
+      if (c.dead) continue;
+      if (!big || c.val > big.val) big = c;
+    }
+    return big;
+  }
+
+  // 排气：皿压够了才排得动，烧掉最大的一只换散热。这是保命，不是回血
+  function ventCell(){
+    if (state.over) return;
+    if (state.ventLock > 0){
+      toast('排气阀回压 ' + state.ventLock.toFixed(1) + 's');
+      return false;
+    }
+    if (state.heat < VENT_MIN){
+      toast('皿压不够：热到 ' + VENT_MIN + ' 才排得动');
+      return false;
+    }
+    if (!state.cells.length) return false;
+
+    const big = biggestCell();
+    if (!big) return false;
+
+    state.ventLock = VENT_COOL;
+    big.dead = true;
+    state.cells = state.cells.filter(c => !c.dead);
+    burst(big.x, big.y, '#ffb07a', 22, 1.4);
+    pulseAt(big.x, big.y, big.r * 2.4, '#ff9a63');
+    floatText(big.x, big.y - big.r - 10, '排气 −' + VENT_RELIEF + ' 热', '#ffc08a');
+    addHeat(-VENT_RELIEF);
+    thud();
+    armed = null;
+    coachHide();
+    paintHUD();
+    return true;
+  }
+
+  function endRun(reason){
+    if (state.over) return;
+    state.over = true;
+    state.overReason = reason;
+    if (reason === 'burst'){
+      for (const c of state.cells) burst(c.x, c.y, colOf(c.val), 12, 1.6);
+      state.cells = [];
+      state.flash = 1.6;
+      thud(); thud();
+    } else if (reason === 'full'){
+      thud();
+    } else {
+      // 批次跑完：不是失败，是这一批收成了
+      state.flash = 0.5;
+      blip(9, 0.16, 0.35);
+    }
+    drag = null; dragTarget = null; armed = null;
+    coachHide();
+
+    const prev = state.record;
+    const isNew = state.score > prev;
+    if (isNew){
+      state.record = state.score;
+      try { localStorage.setItem('dish2048.record', String(state.score)); } catch (e) {}
+    }
+    paintHUD();
+
+    const rid = state.runId;
+    setTimeout(() => {
+      if (state.runId === rid) showResult(reason, isNew, prev);
+    }, reason === 'burst' ? 850 : 420);
+  }
+
+  function showResult(reason, isNew, prev){
+    const ov = document.getElementById('overlay');
+    const success = (reason === 'done' || reason === 'keep') && state.best >= state.goal;
+    state.resultKeep = success;
+    document.getElementById('ovVal').textContent = fmt(state.score);
+    document.getElementById('ovTitle').textContent =
+      success ? '本 段 达 标'
+        : reason === 'burst' ? '皿 爆 了'
+        : reason === 'full' ? '挤 满 了'
+        : '没 达 标';
+    const head = success
+      ? `养到 ${state.best}，这一段目标 ${state.goal} 达成。`
+      : reason === 'burst'
+        ? `热顶到 ${HEAT_MAX}（每合一次都在升温），整皿爆开了。`
+        : reason === 'full'
+          ? `皿壁收进来了，只剩 ${capNow()} 格，全占满。`
+          : `${BATCH} 芽跑完了，只养到 ${state.best}，目标 ${state.goal} 没够。`;
+    const eff = state.heatTotal > 0 ? (state.score / state.heatTotal).toFixed(1) : '0';
+    const stats = `最高养到 ${state.best} · 融合 ${state.merges} 次 · 撑了 ${Math.floor(state.t)} 秒\n第 ${state.seg} 段 · 每点热换 ${eff} 分 · 最长连击 ${state.chainMax}`;
+    const tail = isNew ? `新纪录，比上次多 ${fmt(state.score - prev)} 分`
+      : state.score === prev ? '和纪录打平'
+      : `差 ${fmt(prev - state.score)} 分破纪录`;
+    document.getElementById('ovText').textContent = `${head}\n${stats}\n${tail}`;
+    document.getElementById('ovTip').textContent = '试试：' + TIPS[(state.runId + 1) % TIPS.length];
+    const btn = document.getElementById('ovBtn');
+    const btn2 = document.getElementById('ovBtn2');
+    if (success){
+      btn.textContent = '接着养 · 目标 ' + Math.max(state.goal * 2, state.best * 2);
+      btn2.style.display = 'block';
+      btn2.textContent = '收工 · 重开一皿';
+    } else {
+      btn.textContent = '重新接种';
+      btn2.style.display = 'none';
+    }
+    ov.classList.add('show');
+  }
+
+  function milestone2048(){
+    state.flash = 1.2;
+    burst(cx, cy, '#c6ff8a', 42, 1.7);
+    pulseAt(cx, cy, R * 0.8, '#c6ff8a');
+    toast('养到 2048 了。继续往上，还是现在收手？');
+    blip(12, 0.2, 0.4);
+  }
+
+  /* ---------- 污染（霉斑） ---------- */
+  function densestCell(){
+    let best = null, bestN = -1;
+    const rad = R * 0.3;
+    for (const c of state.cells){
+      if (c.dead) continue;
+      let n = 0;
+      for (const o of state.cells){
+        if (o === c || o.dead) continue;
+        if (Math.hypot(o.x - c.x, o.y - c.y) < rad) n++;
+      }
+      if (n > bestN){ bestN = n; best = c; }
+    }
+    return best;
+  }
+
+  function spawnMold(){
+    const host = densestCell();
+    let mx, my;
+    if (host){
+      const a = Math.random() * TAU;
+      mx = host.x + Math.cos(a) * R * 0.1;
+      my = host.y + Math.sin(a) * R * 0.1;
+      const dd = Math.hypot(mx - cx, my - cy);
+      if (dd > R * 0.7){
+        mx = cx + (mx - cx) / dd * R * 0.7;
+        my = cy + (my - cy) / dd * R * 0.7;
+      }
+    } else {
+      const a = Math.random() * TAU;
+      mx = cx + Math.cos(a) * R * 0.6;
+      my = cy + Math.sin(a) * R * 0.6;
+    }
+    const dist = Math.hypot(mx - cx, my - cy);
+    state.mold = {
+      x: mx, y: my,
+      r: R * 0.05,
+      max: Math.min(R * 0.32, R * 0.86 - dist),
+      grow: R * 0.015,
+      hp: 4, seed: Math.random() * TAU, born: 0
+    };
+    pulseAt(mx, my, R * 0.1, '#c08bff');
+    blip(1, 0.1, 0.5);
+    toast('最密的地方长霉了，点它擦掉');
+  }
+
+  function swatMold(x, y){
+    const m = state.mold;
+    if (!m) return;
+    m.hp--;
+    m.r = Math.max(R * 0.04, m.r - R * 0.028);
+    burst(x, y, '#c08bff', 9, 0.85);
+    pulseAt(x, y, R * 0.05, '#e2c6ff');
+    blip(5, 0.1, 0.11);
+    if (m.hp <= 0){
+      burst(m.x, m.y, '#c08bff', 18, 1.3);
+      pulseAt(m.x, m.y, R * 0.24, '#c08bff');
+      state.mold = null;
+      state.moldT = rand(26, 36);
+      toast('霉斑擦掉了');
+      thud();
+    }
+  }
+
+  function splitCell(c){
+    const nv = c.val / 2;
+    const r = rFor(nv);
+    const a = Math.random() * TAU;
+    const off = r * 1.25;
+    const c1 = addCell(c.x + Math.cos(a) * off, c.y + Math.sin(a) * off, nv);
+    const c2 = addCell(c.x - Math.cos(a) * off, c.y - Math.sin(a) * off, nv);
+    c1.unripe = c2.unripe = UNRIPE;
+    c1.vx = Math.cos(a) * 105; c1.vy = Math.sin(a) * 105;
+    c2.vx = -Math.cos(a) * 105; c2.vy = -Math.sin(a) * 105;
+    c1.born = c2.born = 0.5;
+    keepInside(c1); keepInside(c2);
+    c.dead = true;
+    pulseAt(c.x, c.y, r * 1.8, '#ffd27a');
+    burst(c.x, c.y, '#ffd27a', 12, 1.1);
+    floatText(c.x, c.y - r - 10, '分裂 · 未熟 ' + UNRIPE.toFixed(1) + 's', '#d9bcff');
+    blip(4, 0.12, 0.16);
+  }
+
+  /* ---------- game flow ---------- */
+  function reset(demo){
+    const keepTemp = state.temp;
+    state.runId++;
+    // 先把分段难度归零，后面的开局热/皿壁都要用到这两个值
+    HEAT_MAX = BASE_HEAT_MAX;
+    START_HEAT = BASE_START_HEAT;
+    state.cells = [];
+    state.wells = [];
+    state.pulses = [];
+    state.parts = [];
+    state.texts = [];
+    state.call = null;
+    state.combo = 0; state.comboUntil = 0;
+    state.seen = {};
+    state.flash = 0;
+    state.callCd = 0;
+    drag = null; dragTarget = null; armed = null;
+    state.temp = demo ? 1 : keepTemp;
+    state.spawnT = 3.2;
+    state.mold = null;
+    state.moldT = 42;
+    state.t = 0;
+    state.best = 1;
+    state.merges = 0;
+    state.heat = START_HEAT;
+    state.heatTotal = 0;
+    state.score = 0;
+    state.chainMax = 0;
+    state.ventLock = 0;
+    state.overReason = '';
+    state.left = BATCH;
+    state.seg = 1;
+    state.goal = 64;
+    state.carried = 0;
+    state.resultKeep = false;
+    state.over = false;
+    state.won = false;
+    hideOverlay();
+
+    const t = document.getElementById('tempBtn');
+    t.dataset.t = state.temp;
+    document.getElementById('tempTxt').textContent = TEMP_NAME[state.temp];
+
+    if (demo){
+      const vals = [2, 4, 8, 16, 32, 64, 128];
+      vals.forEach((v, i) => {
+        const a = i / vals.length * TAU;
+        addCell(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42, v);
+      });
+      state.wells.push({ x: cx - R * 0.18, y: cy + R * 0.1, r: R * 0.36, life: 6.5, max: 6.5, strength: 300 });
+      state.cells[0].pop = 1.2;
+    } else {
+      // 开局就是一皿活菌：10 只、带余温、几步之内就能连起来
+      Rplay = R * (1 - 0.40 * Math.pow(START_HEAT / HEAT_MAX, 0.72));
+      const OPEN = [1, 1, 1, 2, 2, 4, 4, 8, 8, 16];
+      const RINGS = [0.36, 0.68, 0.50, 0.80, 0.24];
+      const rp = Rplay * 0.86;
+      OPEN.forEach((v, i) => {
+        const r = rFor(v);
+        const base = i / OPEN.length * TAU + 0.4;
+        const baseR = rp * RINGS[i % RINGS.length];
+        // 铺开占满整个皿，但绝不贴着同类：开局不能自己合起来
+        for (let k = 0; k < 40; k++){
+          const a = base + k * 0.26;
+          const x = cx + Math.cos(a) * baseR, y = cy + Math.sin(a) * baseR;
+          if (spotFree(x, y, r)){ addCell(x, y, v); return; }
+        }
+        addCell(cx, cy, v);
+      });
+      if (!state.tips.heatStart) state.tips.heatStart = true;
+    }
+    state.best = state.cells.reduce((m, c) => Math.max(m, c.val), 1);
+    paintHUD();
+    planNext();
+    if (!state.tips.drag){
+      state.tips.drag = true;
+      coach.step = 0;
+      coachShow('拖：把两只同数字的细胞拖到一起', 0);
+    }
+  }
+
+  // 达标后带走整皿：热度归位，目标翻倍，下一段更难
+  function carryOn(){
+    state.seg++;
+    state.carried++;
+    state.goal = Math.max(state.goal * 2, state.best * 2);
+    HEAT_MAX = Math.max(70, BASE_HEAT_MAX - (state.seg - 1) * 5);
+    START_HEAT = Math.min(48, BASE_START_HEAT + (state.seg - 1) * 2);
+    state.heat = START_HEAT;
+    state.left = BATCH;
+    state.over = false;
+    state.won = false;
+    state.resultKeep = false;
+    state.overReason = '';
+    state.call = null;
+    state.combo = 0; state.comboUntil = 0;
+    state.ventLock = 0;
+    state.spawnT = 3.2;
+    state.flash = 0;
+    drag = null; dragTarget = null; armed = null;
+    state.cells = state.cells.filter(c => !c.dead);
+    for (const c of state.cells){ c.unripe = 0; c.splitT = 0; }
+    Rplay = R * (1 - 0.40 * Math.pow(START_HEAT / HEAT_MAX, 0.72));
+    hideOverlay();
+    coachHide();
+    paintHUD();
+    planNext();
+    toast('第 ' + state.seg + ' 段 · 目标 ' + state.goal + ' · 热上限 ' + HEAT_MAX);
+  }
+
+  function gameOver(){ endRun('full'); }
+
+  function hideOverlay(){ document.getElementById('overlay').classList.remove('show'); }
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  /* ---------- 边玩边教：一次只说一句，做完就换下一句 ---------- */
+  const coach = { step: -1, _t: 0 };
+  function coachShow(msg, hold){
+    const el = document.getElementById('coach');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(coach._t);
+    if (hold > 0) coach._t = setTimeout(() => el.classList.remove('show'), hold * 1000);
+  }
+  function coachHide(){
+    const el = document.getElementById('coach');
+    if (el) el.classList.remove('show');
+    clearTimeout(coach._t);
+  }
+  function coachStep(n, msg, hold){
+    if (coach.step >= n) return;
+    coach.step = n;
+    coachShow(msg, hold || 0);
+  }
+
+  /* ---------- update ---------- */
+  function update(dt){
+    state.t += dt;
+
+    // 皿壁随热度收紧：从第一次融合就开始往里收（幂曲线，前半段收得明显），排气降热就松回去
+    const kk = Math.pow(clamp(state.heat / HEAT_MAX, 0, 1), 0.72);
+    const tgtR = R * (1 - 0.40 * kk);
+    Rplay += (tgtR - Rplay) * Math.min(1, dt * 3.0);
+
+    if (state.over){ updateFx(dt); return; }
+
+    if (state.ventLock > 0) state.ventLock = Math.max(0, state.ventLock - dt);
+
+    if (state.call) state.call.t -= dt;
+    if (state.callCd > 0) state.callCd = Math.max(0, state.callCd - dt);
+    if (armed){
+      armed.t -= dt;
+      if (armed.t <= 0 || armed.cell.dead) armed = null;
+    }
+
+    // wells decay
+    for (const w of state.wells) w.life -= dt;
+    state.wells = state.wells.filter(w => w.life > 0);
+
+    if (!state.over){
+      state.spawnT -= dt;
+      if (state.spawnT <= 0){
+        if (state.cells.length >= capNow()){ gameOver(); return; }
+        spawnCell();
+        state.left = Math.max(0, state.left - 1);
+        if (state.left <= 0){ paintHUD(); endRun('done'); return; }
+        // 越养越大出芽越快；皿里太稀时补得更快，免得玩家没事可点
+        const lvl = Math.log2(state.best);
+        const thin = state.cells.length <= 5 ? 0.6 : 1;
+        const tide = clamp(1 - state.t * 0.0016, 0.62, 1);   // 时间越久，营养膜越薄：出芽稳步变密
+        state.spawnT = SPAWN_T[state.temp] * thin * tide * rand(0.95, 1.25) * clamp(1 - lvl * 0.055, 0.5, 1);
+        paintHUD();
+      }
+    }
+
+    // physics
+    const amp = WANDER[state.temp];
+    for (const c of state.cells){
+      c.born = Math.max(0, c.born - dt);
+      if (c.pop > 1) c.pop = Math.max(1, c.pop - dt * 3.2);
+      c.docT = Math.max(0, c.docT - dt);
+      c.dig = Math.max(0, c.dig - dt);
+      c.heat = Math.max(0, c.heat - dt);
+      c.unripe = Math.max(0, c.unripe - dt);
+      c.hot = Math.max(0, c.hot - dt);
+
+      c.age += dt;
+      if (c.splitT > 0){
+        c.splitT -= dt;
+        if (c.splitT <= 0) c.splitNow = true;
+      } else if (c.val >= 8 && c.age > c.splitAt){
+        c.splitT = 2.2;
+      }
+
+      c.ang += (Math.random() - 0.5) * dt * 6;
+
+      c.vx += Math.cos(c.ang) * amp * dt;
+      c.vy += Math.sin(c.ang) * amp * dt;
+
+      // 投喂后的互锁：两只被强行拉到一起，不会被别的细胞挤散
+      if (c.link && c.linkT > 0 && !c.link.dead && c.link.val === c.val){
+        c.linkT -= dt;
+        const dx = c.link.x - c.x, dy = c.link.y - c.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = Math.min(460, d * 10);
+        c.vx += dx / d * f * dt;
+        c.vy += dy / d * f * dt;
+      }
+
+      if (state.mold){
+        const m = state.mold;
+        const dx = c.x - m.x, dy = c.y - m.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const lim = m.r + c.r + 18;
+        if (d < lim){
+          const f = (1 - d / lim) * 150;
+          c.vx += dx / d * f * dt; c.vy += dy / d * f * dt;
+        }
+      }
+
+      for (const w of state.wells){
+        const dx = w.x - c.x, dy = w.y - c.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < w.r){
+          const fade = w.life / w.max;
+          const resist = clamp(Math.pow(R0 / c.r, 0.6), 0.35, 1);
+          const f = w.strength * (1 - d / w.r) * fade * resist;
+          c.vx += dx / d * f * dt;
+          c.vy += dy / d * f * dt;
+        }
+      }
+
+      const k = 1.9;
+      c.vx -= c.vx * k * dt;
+      c.vy -= c.vy * k * dt;
+
+      const sp = Math.hypot(c.vx, c.vy);
+      const maxSp = 150;
+      if (sp > maxSp){ c.vx = c.vx / sp * maxSp; c.vy = c.vy / sp * maxSp; }
+
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+    }
+    // separation + wall
+    for (let i = 0; i < state.cells.length; i++){
+      const a = state.cells[i];
+      for (let j = i + 1; j < state.cells.length; j++){
+        const b = state.cells[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        const need = a.r + b.r;
+        if (d < need){
+          const nx = dx / d, ny = dy / d;
+          const push = (need - d) * 0.5;
+          const ma = a.r * a.r, mb = b.r * b.r;
+          const wa = mb / (ma + mb), wb = ma / (ma + mb);
+          a.x -= nx * push * wa; a.y -= ny * push * wa;
+          b.x += nx * push * wb; b.y += ny * push * wb;
+          const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rel < 0){
+            a.vx += nx * rel * wa * 0.6; a.vy += ny * rel * wa * 0.6;
+            b.vx -= nx * rel * wb * 0.6; b.vy -= ny * rel * wb * 0.6;
+          }
+        }
+      }
+      keepInside(a);
+    }
+
+    // 分裂 & 霉斑结算（放在物理之后，避免遍历时改数组）
+    for (const c of state.cells) if (c.splitNow) splitCell(c);
+    state.cells = state.cells.filter(c => !c.dead);
+
+    if (state.mold){
+      const m = state.mold;
+      m.born = Math.min(1, (m.born || 0) + dt * 1.8);
+      m.r = Math.min(m.max, m.r + m.grow * dt);
+      for (const c of state.cells){
+        if (c.dead) continue;
+        const d = Math.hypot(c.x - m.x, c.y - m.y);
+        if (d < m.r + c.r * 0.45 && c.docT <= 0){
+          c.docT = 2.2;
+          if (c.val <= 1){
+            c.dead = true;
+            burst(c.x, c.y, '#c08bff', 8, 0.9);
+            pulseAt(c.x, c.y, c.r, '#c08bff');
+          } else {
+            c.val /= 2;
+            c.r = rFor(c.val);
+            c.pop = 1.3;
+            pulseAt(c.x, c.y, c.r * 1.5, '#ff9a63');
+            blip(3, 0.1, 0.14);
+          }
+        }
+      }
+      state.cells = state.cells.filter(c => !c.dead);
+    } else if (!state.over){
+      state.moldT -= dt;
+      if (state.moldT <= 0 && state.cells.length >= 9) spawnMold();
+    }
+
+    doMerges();
+    updateFx(dt);
+  }
+
+  function updateFx(dt){
+    for (const p of state.pulses) p.life -= dt;
+    state.pulses = state.pulses.filter(p => p.life > 0);
+
+    for (const p of state.parts){
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt;
+    }
+    state.parts = state.parts.filter(p => p.life > 0);
+
+    for (const ft of state.texts) ft.life -= dt;
+    state.texts = state.texts.filter(ft => ft.life > 0);
+
+    state.flash = Math.max(0, state.flash - dt * 2.4);
+    state.quake = Math.max(0, state.quake - dt * 1.8);
+    state.squeeze = Math.max(0, state.squeeze - dt * 2.0);
+  }
+
+  /* ---------- render ---------- */
+  function cellPath(c, r){
+    ctx.beginPath();
+    const N = 26;
+    for (let i = 0; i <= N; i++){
+      const a = i / N * TAU;
+      const wob = 1 + 0.030 * Math.sin(a * 3 + c.seed + state.t * 1.5)
+                    + 0.018 * Math.sin(a * 5 - c.seed * 2 + state.t * 2.1);
+      const rr = r * wob;
+      const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawCell(c){
+    const col = colOf(c.val);
+    const pop = c.pop > 1 ? c.pop : 1;
+    const r = c.r * pop;
+    const bornK = c.born > 0 ? 1 - c.born / 0.55 : 1;
+    const alphaK = 0.25 + 0.75 * Math.min(1, bornK + 0.2);
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.globalAlpha = alphaK;
+
+    // outer bioluminescence
+    const glow = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.85);
+    glow.addColorStop(0, alpha(col, 0.42));
+    glow.addColorStop(0.45, alpha(col, 0.13));
+    glow.addColorStop(1, alpha(col, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.85, 0, TAU); ctx.fill();
+
+    // membrane fill
+    const fill = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+    fill.addColorStop(0, alpha(col, 0.98));
+    fill.addColorStop(0.55, alpha(col, 0.72));
+    fill.addColorStop(1, alpha(col, 0.30));
+    cellPath(c, r);
+    ctx.fillStyle = fill; ctx.fill();
+
+    // membrane rim
+    ctx.strokeStyle = alpha(col, 0.85);
+    ctx.lineWidth = Math.max(1, r * 0.075);
+    ctx.stroke();
+
+    // inner ring (cytoplasm edge)
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.66, 0, TAU);
+    ctx.strokeStyle = 'rgba(4,26,30,0.22)';
+    ctx.lineWidth = Math.max(1, r * 0.05);
+    ctx.stroke();
+
+    // nucleus
+    const na = c.seed + state.t * 0.55;
+    const nx = Math.cos(na) * r * 0.16, ny = Math.sin(na) * r * 0.16;
+    ctx.beginPath();
+    ctx.arc(nx, ny, r * 0.13, 0, TAU);
+    ctx.fillStyle = 'rgba(3,24,28,0.42)';
+    ctx.fill();
+
+    // 刚分裂出来的两半：虚线膜 + 淡紫罩，明确告诉你「现在还合不了」
+    if (c.unripe > 0){
+      const k = 1 - c.unripe / UNRIPE;
+      ctx.fillStyle = `rgba(190,150,255,${0.10 + 0.08 * (1 - k)})`;
+      cellPath(c, r); ctx.fill();
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.06, 0, TAU);
+      ctx.strokeStyle = `rgba(205,170,255,${0.75 - 0.25 * k})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.44, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+      ctx.strokeStyle = 'rgba(208,178,255,0.7)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // 刚被投喂：升温闪光（喂大数字是有代价的）
+    if (c.heat > 0){
+      const hk = Math.min(1, c.heat / 0.5);
+      ctx.fillStyle = `rgba(255,170,90,${0.16 * hk})`;
+      cellPath(c, r); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.06, 0, TAU);
+      ctx.strokeStyle = `rgba(255,196,140,${0.45 * hk})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // number
+    const digits = String(c.val).length;
+    const fs = r * (digits <= 2 ? 0.60 : digits === 3 ? 0.46 : 0.36);
+    ctx.font = `600 ${fs}px ui-monospace,Menlo,Consolas,monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(2,22,26,0.86)';
+    ctx.fillText(c.val, 0, r * 0.02);
+
+    // 分裂预警：琥珀色分裂线 + 收缩环，越接近分裂越亮
+    if (c.splitT > 0){
+      const k = 1 - c.splitT / 2.2;
+      const pulse = 0.5 + 0.5 * Math.sin(state.t * 10 + c.seed);
+
+      ctx.fillStyle = `rgba(255,190,90,${0.08 + 0.22 * k})`;
+      cellPath(c, r); ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (1.1 + 0.14 * k), 0, TAU);
+      ctx.strokeStyle = `rgba(255,206,120,${0.3 + 0.4 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(c.seed);
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.02, 0);
+      ctx.lineTo(r * 1.02, 0);
+      ctx.strokeStyle = `rgba(255,235,190,${0.45 + 0.35 * pulse})`;
+      ctx.lineWidth = Math.max(1.2, r * 0.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 连击窗口：这只刚合出来，虚线金环在转，还能马上再连一次
+    if (c.hot > 0){
+      const hk = Math.min(1, c.hot / 1.7);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.lineDashOffset = -state.t * 30;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.15, 0, TAU);
+      ctx.strokeStyle = `rgba(255,244,205,${0.35 + 0.45 * hk})`;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(255,226,150,0.9)';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 消化环：合拢到底就能再喂；换一只喂不受影响
+    if (c.dig > 0){
+      const k = 1 - c.dig / DIG;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.32, 0, TAU);
+      ctx.strokeStyle = 'rgba(120,210,196,0.10)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (k > 0.01){
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.32, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+        ctx.strokeStyle = `rgba(120,215,200,${0.25 + 0.3 * k})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function render(){
+    const load = state.cells.length / CAP;
+    const heatK = state.heat / HEAT_MAX;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // 越热越抖；大融合也会震一下
+    const heatShake = heatK > 0.84 ? (heatK - 0.84) / 0.16 * 3.2 : 0;
+    const shake = Math.max(heatShake, state.quake * 5);
+    ctx.save();
+    if (shake > 0.3) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+
+    ctx.drawImage(bg, 0, 0, W, H);
+
+    drawWall();
+
+    drawDanger(heatK);
+
+    // mold sits on the agar, under the cells
+    drawMold();
+
+    // wells
+    for (const w of state.wells){
+      const k = w.life / w.max;
+      const g = ctx.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.r);
+      g.addColorStop(0, `rgba(150,255,240,${0.16 * k})`);
+      g.addColorStop(0.5, `rgba(110,240,220,${0.07 * k})`);
+      g.addColorStop(1, 'rgba(110,240,220,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, TAU); ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r * (1.02 - 0.1 * (1 - k)), 0, TAU);
+      ctx.setLineDash([4, 7]);
+      ctx.strokeStyle = `rgba(160,255,245,${0.22 * k})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    drawNext();
+
+    // 旧的「撒营养范围」预览圈已经取消：现在只有点中某一只才有意义
+
+    // pulses
+    for (const p of state.pulses){
+      const k = p.life / p.max;
+      const rr = p.r0 + (p.r1 - p.r0) * (1 - k);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, rr, 0, TAU);
+      ctx.strokeStyle = alpha(p.color, 0.45 * k);
+      ctx.lineWidth = 2 * k + 0.5;
+      ctx.stroke();
+    }
+
+    // cells (small first, so big ones sit on top)
+    const sorted = state.cells.slice().sort((a, b) => a.r - b.r);
+    for (const c of sorted) drawCell(c);
+
+    drawLinkUI();
+    drawTexts();
+
+    // particles
+    for (const p of state.parts){
+      const k = p.life / p.max;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * k, 0, TAU);
+      ctx.fillStyle = alpha(p.color, 0.7 * k);
+      ctx.fill();
+    }
+
+    if (state.flash > 0){
+      ctx.fillStyle = `rgba(210,255,245,${0.10 * state.flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+    drawGauge(state.heat);
+  }
+
+  /* ---------- 压力可视：皿沿计量环 = 热度 ---------- */
+  function drawGauge(heat){
+    const k = clamp(heat / HEAT_MAX, 0, 1);
+    const rr = R + 7;
+    const pulse = k > 0.86 ? 0.5 + 0.5 * Math.sin(state.t * 9) : 0;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
+    ctx.strokeStyle = 'rgba(120,255,235,0.06)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    const col = k < 0.5 ? '#5ff0d2' : k < 0.78 ? '#ffc147' : '#ff4d5e';
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 6 + 2 * pulse;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 14 + 10 * pulse;
+    ctx.stroke();
+
+    // 剩余空间刻度
+    for (let i = 0; i < 12; i++){
+      const a = -Math.PI / 2 + TAU * (i / 12);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, a, a + 0.012);
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 皿壁：热度越高从外圈往里收，排气降温就回弹
+  function drawWall(){
+    const k = clamp((R - Rplay) / (R * 0.40), 0, 1);
+    const heatK = clamp(state.heat / HEAT_MAX, 0, 1);
+    const col = heatK < 0.36 ? [120, 255, 235] : heatK < 0.78 ? [255, 193, 71] : [255, 77, 94];
+    const a = 0.16 + 0.42 * k;
+    if (k < 0.015) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.arc(cx, cy, Rplay, 0, TAU, true);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(2,7,9,${0.55 + 0.4 * k})`;
+    ctx.fill();
+
+    // 收圈脉冲：每次升温，皿壁往里「压」一下，看得见空间在缩
+    if (state.squeeze > 0.01){
+      ctx.beginPath();
+      ctx.arc(cx, cy, Rplay + 9 * state.squeeze, 0, TAU);
+      ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.22 * state.squeeze})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Rplay, 0, TAU);
+    ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`;
+    ctx.lineWidth = 1.5 + 2 * k;
+    ctx.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},${0.6 * k})`;
+    ctx.shadowBlur = 18 * k;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 出芽预告：半透明的落点 + 数字，越接近出芽越亮
+  function drawNext(){
+    const n = state.next;
+    if (!n || n.x == null || state.over) return;
+    const r = rFor(n.val);
+    const near = clamp(1 - state.spawnT / 4, 0, 1);
+
+    ctx.save();
+    ctx.setLineDash([5, 6]);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, r * 1.02, 0, TAU);
+    ctx.strokeStyle = `rgba(150,255,240,${0.14 + 0.3 * near})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.globalAlpha = 0.20 + 0.3 * near;
+    const fs = r * (String(n.val).length <= 2 ? 0.92 : 0.66);
+    ctx.font = `600 ${fs}px ui-monospace,Menlo,Consolas,monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colOf(n.val);
+    ctx.fillText(n.val, n.x, n.y);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawDanger(heatK){
+    if (heatK <= 0.55) return;
+    const k = (heatK - 0.55) / 0.45;
+    const pulse = 0.5 + 0.5 * Math.sin(state.t * (3 + k * 5));
+    const a = k * (0.08 + 0.2 * pulse);
+    const g = ctx.createRadialGradient(cx, cy, R * 0.42, cx, cy, R * 1.02);
+    g.addColorStop(0, 'rgba(255,40,60,0)');
+    g.addColorStop(0.72, `rgba(255,40,60,${a * 0.45})`);
+    g.addColorStop(1, `rgba(255,40,60,${a})`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  }
+
+  /* ---------- 连线预览：选中 / 拖拽 / 可连目标 + 浮动文字 ---------- */
+  function drawLinkUI(){
+    const src = drag ? drag.cell : (armed ? armed.cell : hoverCell);
+    if (!src || src.dead || state.over) return;
+
+    // 同值的都点一圈虚线：能连谁一眼看清
+    for (const o of state.cells){
+      if (o === src || o.dead || o.val !== src.val || o.unripe > 0) continue;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * 1.16, 0, TAU);
+      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(150,255,240,0.40)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 目标：拖拽时看指针底下；点选后看鼠标悬停
+    const tgt = drag ? dragTarget
+      : (hoverCell && hoverCell !== src && canLink(src, hoverCell) ? hoverCell : null);
+
+    // 拖拽的牵引线：从这只指向手指
+    if (drag && drag.moved && hover){
+      ctx.beginPath();
+      ctx.moveTo(src.x, src.y);
+      ctx.lineTo(hover.x, hover.y);
+      ctx.strokeStyle = tgt ? 'rgba(170,255,245,0.85)' : 'rgba(140,190,186,0.30)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(hover.x, hover.y, 5, 0, TAU);
+      ctx.strokeStyle = tgt ? 'rgba(190,255,250,0.85)' : 'rgba(140,190,186,0.30)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    if (tgt){
+      const ux = tgt.x - src.x, uy = tgt.y - src.y;
+      const d = Math.hypot(ux, uy) || 1;
+      const nx = ux / d, ny = uy / d;
+      ctx.beginPath();
+      ctx.setLineDash([7, 6]);
+      ctx.lineDashOffset = -state.t * 26;
+      ctx.moveTo(src.x + nx * (src.r + 5), src.y + ny * (src.r + 5));
+      ctx.lineTo(tgt.x - nx * (tgt.r + 5), tgt.y - ny * (tgt.r + 5));
+      ctx.strokeStyle = 'rgba(170,255,245,0.8)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+
+      // 结果预览：这一对合起来是几
+      const mx = (src.x + tgt.x) / 2, my = (src.y + tgt.y) / 2;
+      const txt = '→ ' + (src.val * 2);
+      ctx.font = '700 13px ui-monospace,Menlo,Consolas,monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const w = ctx.measureText(txt).width + 14;
+      ctx.fillStyle = 'rgba(3,18,22,0.86)';
+      ctx.beginPath();
+      ctx.roundRect(mx - w / 2, my - 12, w, 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = alpha(colOf(src.val * 2), 0.6);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = colOf(src.val * 2);
+      ctx.fillText(txt, mx, my - 1);
+      ctx.textBaseline = 'alphabetic';
+
+      // 目标那只套一圈实线，确认「就是它」
+      ctx.beginPath();
+      ctx.arc(tgt.x, tgt.y, tgt.r * 1.12, 0, TAU);
+      ctx.strokeStyle = 'rgba(210,255,250,0.95)';
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = 'rgba(150,255,240,0.9)';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // 起点环
+    const pulse = 0.5 + 0.5 * Math.sin(state.t * 6);
+    ctx.beginPath();
+    ctx.arc(src.x, src.y, src.r * (armed ? 1.24 + 0.05 * pulse : 1.26), 0, TAU);
+    ctx.strokeStyle = tgt ? 'rgba(190,255,250,0.95)'
+      : armed ? `rgba(255,210,150,${0.55 + 0.35 * pulse})`
+      : 'rgba(160,235,225,0.7)';
+    ctx.lineWidth = 2.4;
+    ctx.shadowColor = tgt ? 'rgba(150,255,240,0.8)' : 'rgba(255,200,130,0.6)';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 状态提示：消化中 / 未熟 / 等第二下
+    let tip = null, tipCol = 'rgba(190,220,216,0.92)';
+    if (src.unripe > 0){ tip = '未熟 ' + src.unripe.toFixed(1) + 's'; tipCol = 'rgba(214,190,255,0.95)'; }
+    else if (src.dig > 0){ tip = '消化 ' + src.dig.toFixed(1) + 's'; }
+    else if (armed && !drag && !tgt){ tip = '再点一只同值的'; tipCol = 'rgba(255,220,170,0.95)'; }
+
+    if (tip){
+      ctx.font = '700 12px ui-monospace,Menlo,Consolas,monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const w = ctx.measureText(tip).width + 14;
+      const ty = src.y < cy ? src.y + src.r + 20 : src.y - src.r - 18;
+      ctx.fillStyle = 'rgba(3,18,22,0.86)';
+      ctx.beginPath();
+      ctx.roundRect(src.x - w / 2, ty - 10, w, 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(150,190,186,0.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = tipCol;
+      ctx.fillText(tip, src.x, ty + 1);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+
+  function drawTexts(){
+    for (const ft of state.texts){
+      const k = ft.life / ft.max;
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      ctx.font = '600 12px ui-monospace,Menlo,Consolas,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.txt, ft.x, ft.y - (1 - k) * 20);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMold(){
+    const m = state.mold;
+    if (!m) return;
+    const k = m.born || 0;
+    const rr = m.r * (0.55 + 0.45 * k);
+
+    ctx.save();
+    ctx.beginPath();
+    const N = 28;
+    for (let i = 0; i <= N; i++){
+      const a = i / N * TAU;
+      const w = 1 + 0.15 * Math.sin(a * 3 + m.seed * 2 + state.t * 0.6)
+                  + 0.08 * Math.sin(a * 7 - state.t * 1.4);
+      const x = m.x + Math.cos(a) * rr * w;
+      const y = m.y + Math.sin(a) * rr * w;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    const g = ctx.createRadialGradient(m.x, m.y, rr * 0.12, m.x, m.y, rr * 1.2);
+    g.addColorStop(0, 'rgba(160,90,200,0.58)');
+    g.addColorStop(0.55, 'rgba(112,60,158,0.34)');
+    g.addColorStop(1, 'rgba(90,50,140,0)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205,160,255,0.28)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 孢子
+    for (let i = 0; i < 11; i++){
+      const a = m.seed * 1.7 + i * 2.399;
+      const d = rr * (0.18 + (i % 5) / 6.5);
+      ctx.beginPath();
+      ctx.arc(m.x + Math.cos(a) * d, m.y + Math.sin(a) * d, 1.7, 0, TAU);
+      ctx.fillStyle = 'rgba(232,205,255,0.34)';
+      ctx.fill();
+    }
+
+    // 剩余可擦次数
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, rr * 1.22, -Math.PI / 2, -Math.PI / 2 + TAU * (m.hp / 4));
+    ctx.strokeStyle = 'rgba(255,120,160,0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---------- HUD ---------- */
+  // 加分时让顶上的数字跳一下：热越高，这一下越亮
+  function bumpScore(){
+    const el = document.getElementById('score');
+    if (!el || !el.animate) return;
+    el.animate(
+      [{ transform: 'scale(1.22)', color: '#ffe07a' }, { transform: 'scale(1)', color: '#c8ece8' }],
+      { duration: 320, easing: 'ease-out' }
+    );
+  }
+
+  function paintHUD(){
+    const cap = capNow();
+    const load = state.cells.length / cap;
+    document.getElementById('colN').textContent = state.cells.length;
+    document.getElementById('colMax').textContent = cap;
+    document.getElementById('colony').classList.toggle('hot', load >= 0.78);
+    const cn = document.getElementById('colN');
+    cn.style.color = load < 0.62 ? '#e8fffb' : load < 0.85 ? '#ffc147' : '#ff6b6b';
+    cn.style.textShadow = load < 0.85 ? 'none' : '0 0 14px rgba(255,80,90,.6)';
+    document.getElementById('bestCell').textContent = state.best;
+    document.getElementById('goalTxt').textContent = ' · 目标 ' + state.goal;
+    document.getElementById('keepBtn').classList.toggle('show', !state.over && state.best >= state.goal);
+    if (!state.over && state.best >= state.goal && !state.tips['goal' + state.runId + '-' + state.seg]){
+      state.tips['goal' + state.runId + '-' + state.seg] = true;
+      blip(9, 0.16, 0.3);
+      state.flash = Math.max(state.flash, 0.35);
+    }
+
+    document.getElementById('score').textContent = fmt(state.score);
+    document.getElementById('record').textContent = '纪录 ' + fmt(Math.max(state.record, state.score));
+    document.getElementById('scoreLbl').textContent = '得分 ×' + DIFF_MULT[state.temp].toFixed(1);
+
+    const hk = state.heat / HEAT_MAX;
+    const heatN = document.getElementById('heatN');
+    heatN.textContent = Math.round(state.heat);
+    heatN.style.color = hk < 0.4 ? '#e8fffb' : hk < 0.78 ? '#ffc147' : '#ff6b6b';
+    const bar = document.getElementById('heatBar');
+    bar.style.width = (hk * 100).toFixed(1) + '%';
+    bar.style.background = hk < 0.4 ? '#5ff0d2' : hk < 0.78 ? '#ffc147' : '#ff4d5e';
+    bar.style.boxShadow = hk < 0.4 ? 'none' : `0 0 12px ${hk < 0.78 ? 'rgba(255,193,71,.65)' : 'rgba(255,77,94,.75)'}`;
+    document.getElementById('multTxt').textContent = '×' + (1 + hk * HEAT_MULT).toFixed(2);
+    document.getElementById('batchTxt').textContent = '剩 ' + state.left + ' 芽';
+
+    const v = document.getElementById('vent');
+    const cooling = state.ventLock > 0;
+    const big = biggestCell();
+    const ready = !cooling && hk * HEAT_MAX >= VENT_MIN;
+    v.classList.toggle('cool', !ready);
+    v.classList.toggle('need', ready && hk >= 0.86);
+    if (cooling) v.textContent = '回压 ' + state.ventLock.toFixed(1) + 's';
+    else if (!ready) v.textContent = '排气 · 热到 ' + VENT_MIN + ' 才开';
+    else v.textContent = big ? ('排气 −' + VENT_RELIEF + ' · 烧 ' + big.val) : '排气';
+    if (hk >= 0.72) coachStep(3, '热到 ' + VENT_MIN + ' 才排得动：烧最大的一只，−' + VENT_RELIEF + ' 热', 0);
+  }
+
+  /* ---------- input ---------- */
+  function pos(e){
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    audioInit();
+    const p = pos(e);
+    hover = p;
+    hoverCell = pickCell(p);
+    if (state.over) return;
+
+    if (state.mold && Math.hypot(p.x - state.mold.x, p.y - state.mold.y) < state.mold.r + 14){
+      swatMold(p.x, p.y);
+      return;
+    }
+
+    const c = pickCell(p);
+
+    // 已经选中一只：再点另一只同值的，就直接连上
+    if (armed && c && c !== armed.cell && canLink(armed.cell, c)){
+      linkCells(armed.cell, c);
+      armed = null;
+      return;
+    }
+    if (armed && (!c || c === armed.cell)){
+      armed = null;
+      if (!c) return;
+    }
+
+    if (!c) return;
+
+    if (c.unripe > 0){
+      floatText(c.x, c.y - c.r - 8, '未熟 ' + c.unripe.toFixed(1) + 's', '#c9a7ff');
+      pulseAt(c.x, c.y, c.r * 0.9, '#c9a7ff');
+      blip(1, 0.05, 0.07);
+      return;
+    }
+    if (c.dig > 0){
+      floatText(c.x, c.y - c.r - 8, '消化 ' + c.dig.toFixed(1) + 's', '#8fb6b2');
+      pulseAt(c.x, c.y, c.r * 0.85, '#8fb6b2');
+      blip(1, 0.05, 0.07);
+      return;
+    }
+
+    // 按住这只开始拖：拖到谁身上就连谁
+    drag = { cell: c, x0: p.x, y0: p.y, moved: false };
+    dragTarget = null;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const p = pos(e);
+    hover = p;
+    if (drag){
+      if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > 7) drag.moved = true;
+      dragTarget = drag.moved ? pickLinkTarget(p, drag.cell) : null;
+      hoverCell = dragTarget || drag.cell;
+      canvas.style.cursor = dragTarget ? 'pointer' : 'grabbing';
+    } else {
+      hoverCell = pickCell(p);
+      canvas.style.cursor = hoverCell ? 'pointer' : 'crosshair';
+    }
+  });
+
+  function endDrag(e){
+    if (!drag) return;
+    const p = pos(e);
+    const from = drag.cell, moved = drag.moved;
+    drag = null;
+    const t = moved ? pickLinkTarget(p, from) : null;
+    dragTarget = null;
+    if (t){ linkCells(from, t); armed = null; return; }
+    if (moved){
+      // 拖到空处 = 对这只分泌信号，让下一个出芽是它的数字
+      if (Math.hypot(p.x - from.x, p.y - from.y) > 46){ signalCell(from); armed = null; return; }
+      // 抖了一下又没落点：当成一次点击
+      armed = { cell: from, t: 2.4 };
+      return;
+    }
+    // 只是点了一下：选中它，等第二下
+    armed = { cell: from, t: 2.4 };
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { drag = null; dragTarget = null; });
+
+  canvas.addEventListener('pointerleave', () => {
+    if (drag) return;
+    hover = null; hoverCell = null; canvas.style.cursor = 'crosshair';
+  });
+
+  document.getElementById('tempBtn').addEventListener('click', () => { audioInit(); cycleTemp(); });
+  document.getElementById('vent').addEventListener('click', () => { audioInit(); ventCell(); });
+  document.getElementById('keepBtn').addEventListener('click', () => { audioInit(); endRun('keep'); });
+
+  const rulesEl = document.getElementById('rules');
+  document.getElementById('helpBtn').addEventListener('click', () => { audioInit(); rulesEl.classList.add('show'); });
+  document.getElementById('rulesClose').addEventListener('click', () => rulesEl.classList.remove('show'));
+  rulesEl.addEventListener('click', e => { if (e.target === rulesEl) rulesEl.classList.remove('show'); });
+
+  document.getElementById('ovBtn').addEventListener('click', () => {
+    if (state.resultKeep) carryOn();
+    else reset(false);
+  });
+  document.getElementById('ovBtn2').addEventListener('click', () => {
+    state.temp = (state.temp + 1) % 3;
+    reset(false);
+    toast(state.temp === 0 ? '低温：出芽慢，得分 ×1.0' : state.temp === 1 ? '常温：均衡，得分 ×1.3' : '高温：出芽快，得分 ×1.7');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'r' || e.key === 'R') reset(false);
+    if (e.key === 't' || e.key === 'T') cycleTemp();
+    if (e.key === 'v' || e.key === 'V') ventCell();
+  });
+
+  window.addEventListener('resize', () => {
+    clearTimeout(window.__rz);
+    window.__rz = setTimeout(resize, 120);
+  });
+
+  /* ---------- loop ---------- */
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min(0.034, (t - last) / 1000);
+    last = t;
+    if (!state.over) update(dt); else updateFx(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- boot ---------- */
+  const demo = new URLSearchParams(location.search).has('demo');
+  resize();
+  reset(demo);
+  requestAnimationFrame(frame);
+  setInterval(paintHUD, 500);
+
+  // 开发自检：地址带 #selftest 时，同步跑 120 秒「傻瓜玩家」模拟，把结果写进标题
+  if (location.hash === '#selftest'){
+    const steps = 60 * 120, T = 1 / 60;
+    let nan = -1, drops = 0, vents = 0;
+    for (let i = 0; i < steps; i++){
+      // 傻瓜玩家：大约每秒连 3 对；热到 78 就先排气保命
+      if (i % 20 === 0){
+        if (state.heat > 86){
+          if (ventCell()) vents++;
+        } else {
+          let pair = null, bd = Infinity;
+          for (let a = 0; a < state.cells.length; a++){
+            if (state.cells[a].dig > 0 || state.cells[a].unripe > 0) continue;
+            for (let b = 0; b < state.cells.length; b++){
+              if (a === b || state.cells[a].val !== state.cells[b].val || state.cells[b].unripe > 0) continue;
+              const d = Math.hypot(state.cells[a].x - state.cells[b].x, state.cells[a].y - state.cells[b].y);
+              if (d < bd){ bd = d; pair = [state.cells[a], state.cells[b]]; }
+            }
+          }
+          if (pair && linkCells(pair[0], pair[1])) drops++;
+        }
+      }
+      update(T);
+      const c0 = state.cells[0];
+      if (!c0 || !isFinite(c0.x) || !isFinite(c0.y)){ nan = i; break; }
+      if (state.over){
+        if (state.overReason !== 'burst' && state.best >= state.goal && state.seg < 3){
+          carryOn();
+          continue;
+        }
+        break;
+      }
+    }
+    document.title = 'selftest best=' + state.best + ' cells=' + state.cells.length +
+      ' merges=' + state.merges + ' drops=' + drops + ' vents=' + vents +
+      ' score=' + state.score + ' heat=' + Math.round(state.heat) +
+      ' seg=' + state.seg + '/goal=' + state.goal + '/hmax=' + HEAT_MAX +
+      ' over=' + state.over + '/' + (state.overReason || '-') +
+      ' nanAt=' + nan + ' R=' + R.toFixed(0);
+  }
+})();
+</script>
+</body>
+</html>
+
+

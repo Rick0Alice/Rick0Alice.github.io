@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周报月报 · 方寸信息台</title>
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#141922; --panel2:#11161d; --line:#222a36; --line2:#2c3644;
+    --text:#e8edf5; --dim:#8a94a4; --dim2:#5f6b7c;
+    --accent:#5aa9ff; --warm:#ffb457;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px 24px 90px}
+
+  /* ── 右上角统一导航（五页一致，配色随主题） ── */
+  .crossnav{
+    position:fixed;top:16px;right:22px;z-index:60;display:flex;gap:1px;
+    background:rgba(20,25,34,.94);border:1px solid var(--line2);
+    padding:3px;border-radius:8px;backdrop-filter:blur(6px);
+    box-shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  .crossnav a{
+    padding:5px 11px;font-size:11.5px;color:var(--dim);text-decoration:none;
+    letter-spacing:.03em;transition:.16s;white-space:nowrap;border-radius:5px;
+  }
+  .crossnav a:hover{color:var(--text);background:var(--panel2);text-decoration:none}
+  .crossnav a.on{color:#cfe3ff;background:#1b2a3d;font-weight:600}
+  @media(max-width:860px){
+    .crossnav{top:8px;right:10px;padding:2px}
+    .crossnav a{padding:4px 8px;font-size:10.5px}
+  }
+
+  h1{font-size:25px;margin:6px 0 3px;letter-spacing:.3px}
+  .lead{color:var(--dim);font-size:13px;margin-bottom:20px}
+  h2{font-size:13px;letter-spacing:2px;color:var(--dim);font-weight:600;margin:26px 0 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row:hover .ttl{color:var(--accent)}
+  .badge{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--dim);white-space:nowrap}
+  .badge.week{color:#cfe3ff;border-color:#2c4361}
+  .badge.month{color:#ffe0b0;border-color:#5a4426}
+  .ttl{flex:1;font-size:14.5px}
+  .rng{color:var(--dim);font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
+  .empty{color:var(--dim);font-size:13.5px;padding:14px 2px}
+  .detail{white-space:pre-wrap;font-size:14px;line-height:1.9;color:#c1ccda;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .back{display:inline-block;margin-bottom:14px;font-size:13px;cursor:pointer;color:var(--accent)}
+  .back:hover{text-decoration:underline}
+  footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+    color:var(--dim2);font-size:12px;line-height:1.9}
+
+  .homeback{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;padding:6px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:rgba(128,128,128,.08);color:inherit;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;white-space:nowrap;transition:background .16s ease,opacity .16s ease}
+  .homeback:hover{background:rgba(128,128,128,.16);text-decoration:none}
+  .topbar .homeback{margin:0;flex:0 0 auto}
+  @media(max-width:640px){.homeback{font-size:11px;padding:5px 8px}}
+</style>
+</head>
+<body>
+
+
+
+<div class="wrap">
+  <h1>周报 · 月报</h1>
+  <a class="homeback" href="/index.html" aria-label="返回方寸工作台首页">← 返回首页</a>
+  <div class="lead" id="lead">由云端任务按周/月自动汇总每日归档生成 · 加载中…</div>
+
+  <div id="listWrap">
+    <h2>历史期数</h2>
+    <div class="card" id="list"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div id="detailWrap" style="display:none">
+    <span class="back" id="back">← 返回列表</span>
+    <h2 id="detailTitle"></h2>
+    <div class="detail" id="detail"></div>
+  </div>
+
+  <footer>
+    数据来源：每日要闻归档（news/archive/*.json），由云端任务聚合，不重新抓取。<br>
+    由云端任务自动生成 · 网址随静态托管更新。
+  </footer>
+</div>
+
+<script>
+var cache = null;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function load(url){
+  return fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
+  });
+}
+function renderList(cat){
+  cache = cat;
+  var items = cat.items || [];
+  var box = document.getElementById('list');
+  if(!items.length){
+    box.innerHTML = '<div class="empty">还没有周报或月报。归档攒够天数后会自动生成。</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(x,i){
+    var b = x.period==='week'?'week':'month';
+    var tag = x.period==='week'?'周报':'月报';
+    return '<div class="row" data-i="'+i+'">'+
+      '<span class="badge '+b+'">'+tag+'</span>'+
+      '<span class="ttl">'+esc(x.range)+'</span>'+
+      '<span class="rng">'+esc((x.dateTo||'').slice(0,10))+'</span></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.row'),function(el){
+    el.onclick=function(){ openItem(items[+el.getAttribute('data-i')]); };
+  });
+}
+function openItem(x){
+  document.getElementById('listWrap').style.display='none';
+  document.getElementById('detailWrap').style.display='block';
+  document.getElementById('detailTitle').textContent =
+    (x.period==='week'?'周报':'月报')+' · '+x.range;
+  document.getElementById('detail').textContent='加载中…';
+  load('/' + String(x.key).replace(/^\//,'')).then(function(d){
+    document.getElementById('detail').textContent = d.report || '（这一期没有正文）';
+  }).catch(function(e){
+    document.getElementById('detail').textContent='这一期加载失败：'+e.message;
+  });
+  window.scrollTo(0,0);
+}
+document.getElementById('back').onclick=function(){
+  document.getElementById('detailWrap').style.display='none';
+  document.getElementById('listWrap').style.display='block';
+  window.scrollTo(0,0);
+};
+load('/news/digest/index.json').then(renderList).catch(function(e){
+  document.getElementById('list').innerHTML='<div class="empty">目录加载失败：'+esc(e.message)+'</div>';
+});
+</script>
+</body>
+</html>

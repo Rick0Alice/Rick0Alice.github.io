@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方寸 · AI 生图</title>
+<style>
+:root{
+  --ink:#1c1917;--ink-2:#57534e;--ink-3:#a8a29e;
+  --line:#e7e2dc;--bg:#faf8f5;--card:#fff;--accent:#0f766e;
+  --danger:#b91c1c;
+}
+.crossnav{
+  position:fixed;top:18px;right:24px;z-index:60;display:flex;gap:2px;
+  background:rgba(28,25,23,.92);border:1px solid #3f3a35;
+  padding:3px;border-radius:8px;
+}
+.crossnav a{
+  padding:5px 12px;font-size:11.5px;color:#a8a29e;text-decoration:none;
+  transition:.16s;white-space:nowrap;border-radius:5px;
+}
+.crossnav a:hover{color:#fff;background:rgba(255,255,255,.08);text-decoration:none}
+.crossnav a.on{color:#5eead4;background:rgba(15,118,110,.22);font-weight:600}
+@media(max-width:700px){
+  .crossnav{position:static;width:max-content;max-width:100%;margin:0 0 18px;
+    overflow-x:auto;background:rgba(28,25,23,.92)}
+  .crossnav a{flex:0 0 auto;padding:4px 8px;font-size:10.5px}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font:400 16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:40px 22px 72px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.4px}
+.sub{color:var(--ink-2);font-size:14px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:26px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+input[type=password],input[type=number],input[type=text],textarea{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  font:400 15px/1.6 inherit;color:var(--ink);background:#fff;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+button{
+  border:0;border-radius:10px;background:var(--accent);color:#fff;
+  font:500 15px/1 inherit;padding:13px 26px;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line)}
+button.small{padding:8px 14px;font-size:13px}
+.hint{font-size:12px;color:var(--ink-3)}
+.err{color:var(--danger);font-size:14px;margin-top:12px;min-height:20px}
+.quota{font-size:12px;color:var(--ink-2);margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.quota b{color:var(--accent)}
+.field{margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);
+  font-size:13px;padding:7px 14px;cursor:pointer;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.refs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ref{position:relative;width:76px;height:76px}
+.ref img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ref .del{
+  position:absolute;top:-6px;right:-6px;width:20px;height:20px;line-height:18px;text-align:center;
+  background:#1c1917;color:#fff;border-radius:50%;font-size:14px;cursor:pointer;
+}
+.ref-add{
+  width:76px;height:76px;border:1px dashed var(--line);border-radius:10px;background:#fff;
+  color:var(--ink-3);font-size:12px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.ref-add b{font-size:24px;font-weight:400;line-height:1}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2)}
+.adv{padding-top:14px;display:grid;gap:14px}
+.adv-item label{margin-bottom:4px}
+.adv-desc{font-size:12px;color:var(--ink-3);line-height:1.5}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}
+.switch input{width:auto}
+.sizes{display:grid;grid-template-columns:1fr 30px 1fr;gap:8px;align-items:center}
+.result{margin-top:24px;text-align:center}
+.result img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+.save{display:inline-block;margin-top:14px;font-size:13px;color:var(--accent);text-decoration:none;
+  border:1px solid var(--accent);border-radius:8px;padding:8px 18px}
+.follow{display:flex;gap:8px;margin-top:16px}
+.follow input{flex:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+footer{margin-top:36px;font-size:12px;color:var(--ink-3);line-height:1.9}
+
+  .homeback{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;padding:6px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:rgba(128,128,128,.08);color:inherit;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;white-space:nowrap;transition:background .16s ease,opacity .16s ease}
+  .homeback:hover{background:rgba(128,128,128,.16);text-decoration:none}
+  .topbar .homeback{margin:0;flex:0 0 auto}
+  @media(max-width:640px){.homeback{font-size:11px;padding:5px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+  <h1>方寸 · AI 生图</h1>
+  <p class="sub">写清楚画面，必要时上传参考图。支持比例 / 清晰度 / 细节参数，每个小时 / 每天有额度限制。</p>
+  <a class="homeback" href="/index.html" aria-label="返回方寸工作台首页">← 返回首页</a>
+
+  <div class="card">
+    <div class="field">
+      <label for="pwd">访问口令</label>
+      <input type="password" id="pwd" placeholder="输入朋友给你的口令" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>参考图（可选，最多 5 张）</label>
+      <div class="chips" id="refBox">
+        <div class="ref-add" id="refAdd"><b>+</b><span>添加图片</span></div>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple style="display:none">
+      <div class="hint" style="margin-top:8px">多张时可在描述里按顺序指代，例如「参考第一张的人物、第二张的背景」。图片会在浏览器里压缩后随请求发给模型，不存服务器。</div>
+    </div>
+
+    <div class="field">
+      <label for="prompt">画面描述</label>
+      <textarea id="prompt" placeholder="例如：一只橘猫坐在窗台上，午后阳光，浅景深，写实摄影风格"></textarea>
+      <div class="hint" style="margin-top:6px"><span id="len">0</span> / 500　
+        <a href="javascript:;" class="quick" data-text="一只圆润可爱的橘猫趴在木质窗台上，午后阳光，水彩插画风格">示例 1</a>　
+        <a href="javascript:;" class="quick" data-text="极简产品摄影，白色背景，柔光，一个陶瓷马克杯，浅景深">示例 2</a>　
+        <a href="javascript:;" class="quick" data-text="赛博朋克风格的城市夜景，霓虹灯反射在湿漉漉的街道上">示例 3</a>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>尺寸</label>
+      <div class="chips" id="ratios"></div>
+      <div class="chips" id="qualities" style="margin-top:8px"></div>
+      <div class="sizes" id="customSize" style="margin-top:8px;display:none">
+        <input type="number" id="cw" value="1536" placeholder="宽">
+        <span class="hint">×</span>
+        <input type="number" id="ch" value="864" placeholder="高">
+      </div>
+      <div class="hint" style="margin-top:6px" id="sizeTip"></div>
+    </div>
+
+    <details>
+      <summary>高级参数</summary>
+      <div class="adv">
+        <div class="adv-item">
+          <label for="seed">种子 seed</label>
+          <input type="number" id="seed" placeholder="留空 = 每次随机">
+          <div class="adv-desc">留空每次都不一样；固定后同提示词、同尺寸更容易复现。</div>
+        </div>
+        <div class="adv-item">
+          <label for="footnote">水印文字</label>
+          <input type="text" id="footnote" value=" " maxlength="16">
+          <div class="adv-desc">默认是一个空格，用来顶掉模型自带的「AI 生成」标识；想加水印就填文字，清空则恢复默认标识。</div>
+        </div>
+        <div class="adv-item">
+          <label for="resize">参考图精度（像素面积上限）</label>
+          <input type="number" id="resize" value="1048576">
+          <div class="adv-desc">默认约 1024²。调大更还原细节，但图会变大、更慢，多张累加时更容易超限失败。</div>
+        </div>
+        <div class="adv-item">
+          <label class="switch"><input type="checkbox" id="search"> 联网搜索增强</label>
+          <div class="adv-desc">适合画真实事物或时事场景，开启后模型先检索再生成。</div>
+        </div>
+        <div class="adv-item">
+          <div class="hint">会话 ID：<span id="sid"></span>　「继续改这张」会沿用它，让多轮修改更连贯。</div>
+        </div>
+      </div>
+    </details>
+
+    <div class="row">
+      <button id="gen">生成图片</button>
+      <button id="check" class="ghost">查剩余额度</button>
+      <span class="hint">一张约 30–90 秒，请耐心等</span>
+    </div>
+
+    <div class="err" id="err"></div>
+    <div class="quota" id="quota" style="display:none"></div>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <footer>
+    图片由 AI 生成，仅供娱乐。链接为临时地址（约 12 小时），<b>出图后请立刻下载保存</b>。<br>
+    口令请勿外传；额度用完会提示，明天或下个小时再来。
+  </footer>
+</div>
+
+<script>
+/* 网页和 API 必须同源，否则浏览器跨域预检拿不到 CORS 头，会误报「口令错误 / 调用失败」。
+   静态域名没有 /ai-art-api 路由，自动跳到带网关的域名；API 用相对路径。 */
+if (location.hostname.endsWith('.tcloudbaseapp.com')) {
+  location.replace(location.protocol + '//' +
+    location.hostname.replace('.tcloudbaseapp.com', '.ap-shanghai.app.tcloudbase.com') +
+    location.pathname);
+}
+const API = '/ai-art-api';
+
+const RATIOS = [
+  { id: 'auto', name: '自动' },
+  { id: '1:1', w: 1, h: 1 }, { id: '4:3', w: 4, h: 3 }, { id: '3:4', w: 3, h: 4 },
+  { id: '16:9', w: 16, h: 9 }, { id: '9:16', w: 9, h: 16 },
+  { id: '3:2', w: 3, h: 2 }, { id: '2:3', w: 2, h: 3 }, { id: 'custom', name: '自定义' }
+];
+const QUALITIES = [
+  { id: '1k', px: 1048576, name: '1K' }, { id: '1.5k', px: 2359296, name: '1.5K' },
+  { id: '2k', px: 4194304, name: '2K' }, { id: '4k', px: 16777216, name: '4K' }
+];
+const $ = id => document.getElementById(id);
+const state = {
+  ratio: '1:1', quality: '1k', refs: [], uploading: false,
+  history: [], assembled: null, lastUrl: '', session: 's' + Date.now().toString(36)
+};
+
+function showErr(msg) { $('err').textContent = msg || ''; }
+function setBusy(b) {
+  $('gen').disabled = b;
+  $('gen').innerHTML = b ? '<span class="spin"></span>生成中…' : '生成图片';
+}
+function showQuota(r) {
+  if (!r) return;
+  $('quota').style.display = 'block';
+  $('quota').innerHTML = '剩余额度：本小时 <b>' + r.hour + '</b> 张 · 今日 <b>' + r.day +
+    '</b> 张 · 累计 <b>' + r.total + '</b> 张';
+}
+
+/* ---------- 尺寸：比例 × 清晰度（和小程序的算法一致） ---------- */
+function renderChips() {
+  $('ratios').innerHTML = RATIOS.map(function (r) {
+    return '<button type="button" class="chip ' + (state.ratio === r.id ? 'on' : '') +
+      '" data-ratio="' + r.id + '">' + (r.name || r.id) + '</button>';
+  }).join('');
+  $('qualities').innerHTML = QUALITIES.map(function (q) {
+    return '<button type="button" class="chip ' + (state.quality === q.id ? 'on' : '') +
+      '" data-quality="' + q.id + '">' + q.name + '</button>';
+  }).join('');
+  $('customSize').style.display = state.ratio === 'custom' ? 'grid' : 'none';
+  $('qualities').style.display = state.ratio === 'auto' || state.ratio === 'custom' ? 'none' : 'flex';
+  $('sizeTip').textContent = state.ratio === 'auto'
+    ? '交给模型按描述判断（默认约 1.5K）' : '实际出图 ' + (computeSize() || '—');
+}
+function computeSize() {
+  if (state.ratio === 'auto') return '';
+  if (state.ratio === 'custom') return $('cw').value.trim() + 'x' + $('ch').value.trim();
+  const r = RATIOS.find(x => x.id === state.ratio);
+  const q = QUALITIES.find(x => x.id === state.quality);
+  if (!r || !q) return '';
+  let w = Math.floor(Math.sqrt(q.px * r.w / r.h) / 8) * 8;
+  let h = Math.floor(Math.sqrt(q.px * r.h / r.w) / 8) * 8;
+  w = Math.min(w, 8192); h = Math.min(h, 8192);
+  while (w * h > 16777216) { w -= 8; h -= 8; }
+  return w + 'x' + h;
+}
+$('ratios').onclick = function (e) {
+  const b = e.target.closest('[data-ratio]'); if (!b) return;
+  state.ratio = b.dataset.ratio; renderChips();
+};
+$('qualities').onclick = function (e) {
+  const b = e.target.closest('[data-quality]'); if (!b) return;
+  state.quality = b.dataset.quality; renderChips();
+};
+$('cw').oninput = $('ch').oninput = function () { $('sizeTip').textContent = '实际出图 ' + computeSize(); };
+$('sid').textContent = state.session;
+$('prompt').oninput = function () { $('len').textContent = $('prompt').value.length; };
+document.querySelectorAll('.quick').forEach(function (a) {
+  a.onclick = function () { $('prompt').value = a.dataset.text; $('prompt').oninput(); };
+});
+
+/* ---------- 参考图：浏览器端压缩到适当体积，直接以 base64 随请求发给模型 ---------- */
+function fileToDataUrl(file, maxPixels) {
+  return new Promise(function (resolve, reject) {
+    const reader = new FileReader();
+    reader.onerror = function () { reject(new Error('读取图片失败')); };
+    reader.onload = function () {
+      const img = new Image();
+      img.onerror = function () { reject(new Error('图片解析失败')); };
+      img.onload = function () {
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        const scale = Math.min(1, Math.sqrt(maxPixels / (w * h)));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        let q = 0.82, data = c.toDataURL('image/jpeg', q);
+        while (data.length > 700000 && q > 0.5) { q -= 0.12; data = c.toDataURL('image/jpeg', q); }
+        resolve(data);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderRefs() {
+  const box = $('refBox');
+  box.innerHTML = state.refs.map(function (u, i) {
+    return '<div class="ref"><img src="' + u + '" alt="参考图 ' + (i + 1) + '">' +
+      '<span class="del" data-i="' + i + '">×</span></div>';
+  }).join('') + (state.refs.length < 5
+    ? '<div class="ref-add" id="refAdd"><b>+</b><span>添加图片</span></div>' : '');
+  const add = $('refAdd');
+  if (add) add.onclick = function () { $('file').click(); };
+  box.querySelectorAll('.del').forEach(function (d) {
+    d.onclick = function () { state.refs.splice(Number(d.dataset.i), 1); renderRefs(); };
+  });
+}
+$('file').onchange = async function () {
+  if (state.uploading) return;
+  const files = Array.from($('file').value ? $('file').files : []);
+  $('file').value = '';
+  if (!files.length) return;
+  const max = 5 - state.refs.length;
+  if (max <= 0) { showErr('最多 5 张参考图'); return; }
+  state.uploading = true;
+  showErr('');
+  try {
+    const maxPixels = Math.max(262144, Math.min(16777216, parseInt($('resize').value, 10) || 1048576));
+    const urls = await Promise.all(files.slice(0, max).map(f => fileToDataUrl(f, maxPixels)));
+    state.refs = state.refs.concat(urls);
+  } catch (e) {
+    showErr('参考图处理失败：' + (e.message || e));
+  } finally {
+    state.uploading = false;
+    renderRefs();
+  }
+};
+
+/* ---------- 调 API ---------- */
+async function call(data) {
+  const res = await fetch(API, {
+    method: 'POST',
+    // ⚠️ 不能用 application/json：云开发 HTTP 网关把 json 当「文本请求体」硬卡 100 KB，
+    // 带参考图必超 → 413。换成非文本类型走 6 MB 通道；云函数侧已做 base64 摊平兼容。
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: JSON.stringify(data)
+  });
+  if (res.status === 413) {
+    throw new Error('参考图总量超限（单张大图已自动压缩，通常是多张累加或改图轮次太多）。请减少参考图张数、调低「参考图精度」，或点「开新版」清空历史后重试');
+  }
+  if (!res.ok) throw new Error('服务暂不可用（HTTP ' + res.status + '）');
+  return await res.json();
+}
+function collectParams(prompt, refs) {
+  const size = computeSize();
+  if (state.ratio === 'custom') {
+    const w = parseInt($('cw').value, 10), h = parseInt($('ch').value, 10);
+    if (!(w >= 256 && h >= 256 && w <= 8192 && h <= 8192 && w * h <= 16777216)) {
+      showErr('自定义宽高需在 256–8192 之间、面积不超过 4K'); return null;
+    }
+  }
+  return {
+    mode: 'generate',
+    password: $('pwd').value.trim(),
+    prompt: prompt,
+    size: size,
+    imageUrls: refs || [],
+    seed: $('seed').value.trim(),
+    footnote: $('footnote').value,
+    resizeMaxPixels: $('resize').value.trim(),
+    searchEnhance: $('search').checked,
+    session: state.session,
+    history: state.history,
+    assembled: state.assembled
+  };
+}
+function setResult(r, prompt, refs) {
+  // 历史只留文字：参考图的 base64 很大，回灌会让后续请求迅速超过网关 5 MB 上限。
+  // 图片的上下文由服务端返回的 assembled_history 负责承接（和小程序一致）。
+  state.history = state.history.concat([{
+    role: 'user',
+    content: [{ type: 'text', text: prompt }]
+  }]).slice(-5);
+  state.assembled = r.assembled || null;
+  state.lastUrl = r.url;
+  $('result').innerHTML =
+    '<img src="' + r.url + '" alt="AI 生成的图片">' +
+    (r.width ? '<div class="hint">' + r.width + ' × ' + r.height + '</div>' : '') +
+    '<br><a class="save" href="' + r.url + '" target="_blank" rel="noopener">打开原图（右键保存）</a>' +
+    '<div class="follow">' +
+      '<input type="text" id="followText" placeholder="继续改这张：把天空换成黄昏">' +
+      '<button class="small" id="followBtn">改</button>' +
+    '</div>' +
+    '<div class="hint" style="margin-top:6px">在上一张基础上修改，不用重新描述全部。' +
+    '<a href="javascript:;" id="reset">开新版</a></div>';
+  $('followBtn').onclick = onFollow;
+  $('followText').onkeydown = function (e) { if (e.key === 'Enter') onFollow(); };
+  $('reset').onclick = function () {
+    state.history = []; state.assembled = null; state.lastUrl = ''; state.refs = [];
+    renderRefs(); $('result').innerHTML = ''; showErr('已开新版');
+  };
+}
+async function run(data, prompt, refs) {
+  showErr('');
+  setBusy(true);
+  try {
+    const r = await call(data);
+    if (!r.ok) {
+      showErr(r.error || '生成失败');
+      if (r.remain) showQuota(r.remain);
+      return;
+    }
+    showQuota(r.remain);
+    setResult(r, prompt, refs);
+  } catch (e) {
+    showErr('调用失败：' + (e.message || e));
+  } finally {
+    setBusy(false);
+  }
+}
+$('check').onclick = async function () {
+  showErr('');
+  if (!$('pwd').value.trim()) { showErr('请先输入口令'); return; }
+  try {
+    const r = await call({ mode: 'status', password: $('pwd').value.trim() });
+    if (!r.ok) { showErr(r.error || '查询失败'); return; }
+    showQuota(r.remain);
+  } catch (e) { showErr('调用失败：' + (e.message || e)); }
+};
+$('gen').onclick = function () {
+  const prompt = $('prompt').value.trim();
+  if (!$('pwd').value.trim()) { showErr('请先输入口令'); return; }
+  if (!prompt) { showErr('请填写画面描述'); return; }
+  if (state.uploading) { showErr('参考图还在处理中'); return; }
+  const refs = state.refs.slice();
+  const data = collectParams(prompt, refs);
+  if (!data) return;
+  $('result').innerHTML = '';
+  run(data, prompt, refs);
+};
+async function onFollow() {
+  const text = ($('followText') && $('followText').value.trim()) || '';
+  if (!text) { showErr('写上要改什么'); return; }
+  if (!state.lastUrl) { showErr('还没有上一张图'); return; }
+  const refs = [state.lastUrl];
+  const data = collectParams(text, refs);
+  if (!data) return;
+  run(data, text, refs);
+}
+
+renderChips();
+renderRefs();
+</script>
+</body>
+</html>

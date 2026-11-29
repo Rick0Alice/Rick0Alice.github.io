@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金钱游戏 · 仿制原型</title>
+<style>
+  :root{
+    --paper:#FAF7F0; --paper2:#F5F0E5; --paper3:#EFE9DB;
+    --ink:#1C1A17; --ink2:#4E4941; --muted:#8C8578; --faint:#B5AC9B;
+    --line:#E3DBCA; --line2:#D5CBB6;
+    --red:#B23A2A; --gold:#B08A3E; --green:#4A6B3F;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    --serif:"Songti SC","STSong","SimSun","Source Han Serif SC",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;
+    line-height:1.7;-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+  ::selection{background:#E8CFC6}
+
+  /* sidebar */
+  .side{width:208px;flex:0 0 208px;border-right:1px solid var(--line);padding:22px 0 0;
+    position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--paper)}
+  .side .home{font-size:11px;color:var(--muted);text-decoration:none;padding:0 20px;letter-spacing:.04em}
+  .side .home:hover{color:var(--red)}
+  .brand{padding:8px 20px 18px;border-bottom:1px solid var(--line)}
+  .brand h1{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:.02em}
+  .brand p{font-size:10.5px;color:var(--faint);font-style:italic;margin-top:6px;line-height:1.5}
+  .navlbl{font-size:10px;letter-spacing:.2em;color:var(--faint);padding:18px 20px 8px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 20px;text-decoration:none;
+    color:var(--ink2);font-size:13px;border-left:2px solid transparent}
+  .nav a:hover{background:var(--paper2);color:var(--ink)}
+  .nav a.on{background:var(--paper3);border-left-color:var(--red);color:var(--ink);font-weight:600}
+  .nav a i{font-style:normal;font-size:13px;width:16px;text-align:center;color:var(--faint)}
+  .nav a.on i{color:var(--red)}
+  .nav a span.k{font-size:9.5px;color:var(--faint);letter-spacing:.14em;margin-left:auto}
+  .side .foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint)}
+  .side .foot b{display:block;color:var(--ink2);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+
+  main{flex:1;min-width:0;padding:34px 44px 80px;max-width:1440px}
+  .kicker{font-size:10px;letter-spacing:.2em;color:var(--faint);margin-bottom:10px}
+  h2.title{font-family:var(--serif);font-size:31px;font-weight:600;letter-spacing:.01em;line-height:1.3}
+  .sub{color:var(--muted);font-size:13px;margin-top:8px;max-width:760px}
+  .back{font-size:11.5px;color:var(--muted);cursor:pointer;display:inline-block;margin-bottom:14px;letter-spacing:.04em}
+  .back:hover{color:var(--red)}
+
+  /* 顶部统计条 */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);margin:22px 0}
+  .kpi{background:#FCFAF4;padding:14px 16px}
+  .kpi .l{font-size:10px;letter-spacing:.14em;color:var(--faint)}
+  .kpi .v{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.25;margin-top:2px}
+  .kpi .n{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+  /* 大师卡片 */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .mcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--line);
+    background:#FCFAF4;cursor:pointer;transition:.16s;position:relative}
+  .mcard:hover{border-color:var(--line2);background:#fff;box-shadow:0 2px 12px rgba(120,100,70,.07);transform:translateY(-1px)}
+  .av{width:64px;height:64px;overflow:hidden;background:var(--paper2);position:relative}
+  .av img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.02)}
+  .av svg{width:100%;height:100%;display:block}
+  .mcard h3{font-family:var(--serif);font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .mcard .firm{font-size:11px;color:var(--muted);margin-top:1px}
+  .mrow{display:flex;gap:18px;margin-top:10px;flex-wrap:wrap}
+  .mrow div{font-size:11.5px;color:var(--ink2)}
+  .mrow b{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);display:block;line-height:1.3}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;letter-spacing:.06em;border:1px solid var(--line2);color:var(--ink2)}
+  .tag.up{color:#8E2C1F;background:#FBEDE9;border-color:#E3BCB2}
+  .tag.dn{color:#3F5C33;background:#E7F0E1;border-color:#C7DBBC}
+  .tag.new{color:#7A5C18;background:#F8F0D9;border-color:#E0CE9E}
+
+  /* 选择器 */
+  .picker{border:1px solid var(--line);background:#FCFAF4;padding:14px 16px;margin:20px 0 0}
+  .picker .pl{font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--paper);
+    padding:4px 12px 4px 4px;cursor:pointer;font-size:12px;color:var(--ink2);transition:.14s;font-family:var(--sans)}
+  .chip .ci{width:26px;height:26px;overflow:hidden;background:var(--paper2);flex:0 0 26px}
+  .chip .ci img{width:100%;height:100%;object-fit:cover;display:block}
+  .chip .ci svg{width:100%;height:100%;display:block}
+  .chip:hover{border-color:var(--line2);background:#fff}
+  .chip.on{background:var(--ink);color:#FCFAF4;border-color:var(--ink)}
+  .chip.on .ci{opacity:.92}
+
+  /* 矩阵 */
+  .panel{border:1px solid var(--line);background:#FCFAF4;margin-top:22px}
+  .panel .ph{padding:14px 18px;border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.1em;color:var(--ink2)}
+  table.mx{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.mx th{font-weight:400;font-size:10.5px;letter-spacing:.1em;color:var(--faint);text-align:right;
+    padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.mx th.l{text-align:left}
+  table.mx th .mh{display:flex;align-items:center;gap:7px;justify-content:flex-end}
+  table.mx th .mh .ci{width:22px;height:22px;overflow:hidden;flex:0 0 22px}
+  table.mx th .mh .ci img{width:100%;height:100%;object-fit:cover;display:block}
+  table.mx th .mh .ci svg{width:100%;height:100%;display:block}
+  table.mx td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  table.mx tr:nth-child(even) td{background:#F8F3E6}
+  table.mx tr:hover td{background:#FFFCF2}
+  table.mx td.l{text-align:left}
+  table.mx .co{font-family:var(--serif);font-size:14px;font-weight:600}
+  table.mx .sym{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+  .cnt{display:inline-block;min-width:22px;text-align:center;background:#fff;border:1px solid var(--line2);
+    font-size:11.5px;padding:0 5px}
+  .w{font-family:var(--serif);font-size:14.5px;font-weight:600;display:block;line-height:1.2}
+  .wa{font-size:10.5px;color:var(--muted);display:block;margin-top:1px}
+  .wa.up{color:#8E2C1F}.wa.dn{color:#3F5C33}
+  .dash{color:var(--faint)}
+
+  /* 档案 */
+  .dhead{display:flex;align-items:flex-start;gap:18px;margin-bottom:22px}
+  .dhead .av{width:76px;height:76px;flex:0 0 76px}
+  .dhead h1{font-family:var(--serif);font-size:30px;font-weight:600;display:flex;align-items:center;gap:10px;line-height:1.2}
+  .dhead .meta{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.7}
+  .dhead .tags{display:flex;gap:6px;margin-top:8px}
+  .dhead .acts{margin-left:auto;display:flex;gap:8px;align-items:flex-start}
+  .btn{border:1px solid var(--line2);background:var(--paper);padding:8px 14px;font-size:12px;color:var(--ink);
+    cursor:pointer;font-family:var(--sans);text-decoration:none;transition:.14s;white-space:nowrap}
+  .btn:hover{border-color:var(--red);color:var(--red);background:#fff}
+  .btn.dark{background:var(--ink);color:#FCFAF4;border-color:var(--ink)}
+  .btn.dark:hover{background:#000;color:#fff}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .box{border:1px solid var(--line);background:#FCFAF4;padding:16px 18px}
+  .box .bh{font-size:12px;letter-spacing:.1em;color:var(--ink2);margin-bottom:14px}
+  .legend{font-size:11.5px}
+  .legend .li{display:flex;align-items:center;gap:8px;padding:4px 0}
+  .legend .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  .legend .nm{flex:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .legend .pc{font-family:var(--serif);font-weight:600;font-size:12.5px}
+
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 18px;flex-wrap:wrap}
+  .tabs button{background:none;border:0;padding:11px 0;margin-right:22px;font-size:12px;color:var(--muted);
+    cursor:pointer;font-family:var(--sans);border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+  .tabs button .n{font-size:10px;color:var(--faint);margin-left:4px}
+
+  table.hold{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.hold th{font-weight:400;font-size:10.5px;letter-spacing:.1em;color:var(--faint);padding:10px 14px;
+    border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  table.hold th.l{text-align:left}
+  table.hold td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:right}
+  table.hold td.l{text-align:left}
+  table.hold tr:hover td{background:#FFFCF2}
+  table.hold .rk{color:var(--faint);font-size:11px;width:38px}
+  .delta{font-size:11px;padding:1px 6px;border:1px solid var(--line2);white-space:nowrap}
+  .delta.up{color:#8E2C1F;background:#FBEDE9;border-color:#E3BCB2}
+  .delta.dn{color:#3F5C33;background:#E7F0E1;border-color:#C7DBBC}
+  .delta.new{color:#7A5C18;background:#F8F0D9;border-color:#E0CE9E}
+  .delta.flat{color:var(--faint)}
+
+  /* 信息流 */
+  .flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0 0}
+  .flt .chip{border:1px solid var(--line2);background:var(--paper);padding:4px 12px;border-radius:0}
+  .flt .chip.on{background:var(--ink);color:#FCFAF4}
+  .fi{padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:88px 1fr;gap:18px}
+  .fi .fd{font-family:var(--serif);font-size:11.5px;color:var(--muted)}
+  .fi .fd em{display:block;font-style:normal;font-size:10px;color:var(--faint);margin-top:2px;letter-spacing:.1em}
+  .fi .src{display:flex;gap:10px;align-items:center;font-size:10.5px;color:var(--faint);letter-spacing:.06em}
+  .fi .src .ci{width:22px;height:22px;overflow:hidden;flex:0 0 22px}
+  .fi .src .ci img{width:100%;height:100%;object-fit:cover;display:block}
+  .fi .src .ci svg{width:100%;height:100%;display:block}
+  .fi h3{font-family:var(--serif);font-size:17.5px;font-weight:600;margin-top:8px;line-height:1.5}
+  .fi .sum{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.75}
+  .fi .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .fi .tags span{font-size:10.5px;border:1px solid var(--line2);padding:1px 7px;color:var(--ink2);background:var(--paper2)}
+
+  /* AI 分析 */
+  .aiitem{display:grid;grid-template-columns:52px 1fr;gap:20px;padding:26px 0;border-bottom:1px solid var(--line)}
+  .ainum{font-family:var(--serif);font-size:26px;color:var(--line2);font-weight:600;line-height:1.1}
+  .aibody h3{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.45}
+  .aistat{font-size:11px;letter-spacing:.1em;color:var(--red);margin-top:6px}
+  .ailead{font-size:13.5px;color:var(--ink);line-height:1.85;margin-top:12px}
+  .aip{font-size:13px;color:var(--ink2);line-height:1.9;margin-top:10px}
+  .aibody .tags{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .aibody .tags span{font-size:10.5px;border:1px solid var(--line2);padding:1px 7px;color:var(--ink2);background:var(--paper2)}
+  .aimethod{border:1px solid var(--line);background:#FCFAF4;padding:18px 22px;margin-top:26px}
+  .aimethod .hlt{font-size:10px;letter-spacing:.18em;color:var(--faint);margin-bottom:8px}
+  .aimethod p{font-size:12px;color:var(--muted);line-height:1.9}
+
+  .empty{color:var(--faint);font-size:12px;padding:40px 0;text-align:center;line-height:2}
+  @media(max-width:1080px){
+    .cards{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+  }
+  @media(max-width:820px){
+    body{display:block}
+    .side{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line)}
+    .nav{display:flex;overflow:auto}.nav a{border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+    .nav a.on{border-left:0;border-bottom-color:var(--red)}
+    .navlbl,.side .foot,.brand p{display:none}
+    main{padding:24px 18px 60px}
+    .fi{grid-template-columns:1fr}
+
+    /* 手机上个股卡片：头像收窄、数据项收紧，避免右侧被裁 */
+    .mcard{grid-template-columns:48px minmax(0,1fr);gap:11px;padding:13px}
+    .av{width:48px;height:48px}
+    .mcard h3{font-size:15px;flex-wrap:wrap;gap:6px}
+    .mrow{gap:12px;margin-top:8px}
+    .mrow div{font-size:11px}
+    .mrow b{font-size:13px}
+    table.mx{font-size:11.5px}
+  }
+
+  /* ---- 右上角统一导航（三个装置之间互相跳转） ---- */
+  .crossnav{
+    position:fixed;top:16px;right:22px;z-index:60;display:flex;gap:1px;
+    background:rgba(252,250,244,.94);border:1px solid var(--line);
+    padding:3px;border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(28,26,23,.08);
+  }
+  .crossnav a{
+    padding:5px 11px;font-size:11.5px;color:var(--muted);text-decoration:none;
+    letter-spacing:.03em;transition:.16s;white-space:nowrap;border-radius:5px;
+  }
+  .crossnav a:hover{color:var(--ink);background:var(--paper2);text-decoration:none}
+  .crossnav a.on{color:var(--ink);background:var(--paper3);font-weight:600}
+  @media(max-width:820px){
+    .crossnav{top:8px;right:10px;padding:2px}
+    .crossnav a{padding:4px 9px;font-size:10.5px}
+  }
+
+  .homeback{display:inline-flex;align-items:center;gap:5px;margin:12px 0 0;padding:6px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:rgba(128,128,128,.08);color:inherit;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;white-space:nowrap;transition:background .16s ease,opacity .16s ease}
+  .homeback:hover{background:rgba(128,128,128,.16);text-decoration:none}
+  .topbar .homeback{margin:0;flex:0 0 auto}
+  @media(max-width:640px){.homeback{font-size:11px;padding:5px 8px}}
+</style>
+</head>
+<body>
+
+
+<aside class="side">
+  <div class="brand">
+    <h1>金钱游戏</h1>
+    <p>A man who knows the price of everything, and the value of nothing.</p>
+  
+    <a class="homeback" href="/index.html" aria-label="返回方寸工作台首页">← 返回首页</a>
+  </div>
+  <div class="navlbl">BROWSE · 浏览</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="foot">
+    <b>仿制原型 · 非官方</b>
+    <span id="footver">13F / Q2 2026</span><br>
+    <span id="footsrc">数据：SEC 13F · Dataroma</span><br>
+  </div>
+</aside>
+<main id="app"></main>
+
+<script src="data-masters.js"></script>
+<script src="analysis.js"></script>
+<script>
+/* ============ 基础 ============ */
+const M = (window.MASTERS || {masters:[]}).masters;
+const META = (window.MASTERS || {}).meta || {};
+const PERIODS = [...new Set(M.map(m => m.period).filter(Boolean))];
+const ASOFS = [...new Set(M.map(m => m.asOf).filter(Boolean))];
+const periodLabel = () => PERIODS.length > 1 ? PERIODS.join(' / ') + '（混合申报期）' : (PERIODS[0] || '');
+const periodShort = () => PERIODS.length > 1 ? PERIODS.map(p => p.split(' ')[0]).join('/') + ' 2026' : (PERIODS[0] || '');
+const asOfLabel = () => ASOFS.length > 1 ? ASOFS.join(' / ') : (ASOFS[0] || '');
+const byId = id => M.find(m => m.id === id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const money = v => v >= 1e9 ? '$' + (v/1e9).toFixed(1) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(0) + 'M' : '$' + v;
+const pct = v => (v >= 0 ? '' : '') + v.toFixed(2) + '%';
+
+const CN = {
+  AAPL:'苹果', MSFT:'微软', GOOGL:'谷歌', GOOG:'谷歌', AMZN:'亚马逊', META:'Meta',
+  NVDA:'英伟达', TSLA:'特斯拉', 'BRK.B':'伯克希尔', 'BRK.A':'伯克希尔',
+  BAC:'美国银行', AXP:'美国运通', KO:'可口可乐', CVX:'雪佛龙', OXY:'西方石油',
+  MCO:'穆迪', CB:'安达保险', KHC:'卡夫亨氏', V:'维萨', MA:'万事达',
+  JPM:'摩根大通', WFC:'富国银行', C:'花旗', GS:'高盛', MS:'摩根士丹利',
+  UNH:'联合健康', JNJ:'强生', PFE:'辉瑞', MRK:'默沙东', ABBV:'艾伯维', LLY:'礼来',
+  WMT:'沃尔玛', COST:'好市多', HD:'家得宝', MCD:'麦当劳', SBUX:'星巴克', NKE:'耐克',
+  DIS:'迪士尼', NFLX:'奈飞', ORCL:'甲骨文', ADBE:'Adobe', INTC:'英特尔', AMD:'AMD',
+  QCOM:'高通', AVGO:'博通', TSM:'台积电', PDD:'拼多多', BABA:'阿里巴巴', JD:'京东',
+  BIDU:'百度', NIO:'蔚来', TME:'腾讯音乐', UBER:'优步', ABNB:'爱彼迎',
+  PYPL:'PayPal', COIN:'Coinbase', PLTR:'Palantir', SNOW:'Snowflake', SHOP:'Shopify',
+  ASML:'阿斯麦', SAP:'SAP', TM:'丰田', SONY:'索尼', PG:'宝洁', PEP:'百事',
+  MO:'奥驰亚', PM:'菲利普莫里斯', LMT:'洛克希德马丁', RTX:'雷神', NOC:'诺斯罗普',
+  UNP:'联合太平洋', FDX:'联邦快递', UPS:'UPS', DAL:'达美航空', UAL:'美联航',
+  AAL:'美国航空', LUV:'西南航空', CCL:'嘉年华', RCL:'皇家加勒比', NCLH:'挪威邮轮',
+  MAR:'万豪', HLT:'希尔顿', BKNG:'Booking', YUM:'百胜', CMG:'Chipotle', DPZ:'达美乐',
+  ELV:'Elevance', CI:'信诺', HUM:'哈门那', DHR:'丹纳赫', LIN:'林德', SHW:'宣伟',
+  ITW:'伊利诺伊工具', MMM:'3M', CAT:'卡特彼勒', DE:'迪尔', BA:'波音', GE:'通用电气',
+  F:'福特', GM:'通用汽车', DASH:'DoorDash', LYFT:'Lyft', SQ:'Block', SPOT:'Spotify',
+  T:'AT&T', VZ:'威瑞森', TMUS:'T-Mobile', CMCSA:'康卡斯特', CHTR:'特许通讯',
+  ABT:'雅培', TMO:'赛默飞', AMGN:'安进', GILD:'吉利德', BMY:'百时美施贵宝',
+  MDT:'美敦力', SYK:'史赛克', ISRG:'直觉外科', VRTX:'福泰制药', REGN:'再生元',
+  LOW:'劳氏', TGT:'塔吉特', DG:'达乐', DLTR:'美元树', KR:'克罗格', SYY:'西斯科',
+  CL:'高露洁', KMB:'金佰利', GIS:'通用磨坊', K:'家乐氏', HSY:'好时', MDLZ:'亿滋',
+  STZ:'星座品牌', TAP:'摩森康胜', MNST:'怪兽饮料', KDP:'Keurig',
+  HCC:'Warrior Met Coal', GRBK:'Green Brick', NVDA:'英伟达'
+};
+/* 中英对照：有中文名就「中文 / English · SYM」，没有就「English / SYM」 */
+function coMain(h){ return CN[h.sym] || h.name; }
+function coSub(h){ return CN[h.sym] ? (h.name + " · " + h.sym) : h.sym; }
+function coLabel(h){ return CN[h.sym] ? (CN[h.sym] + " " + h.name) : h.name; }
+const PHOTO = { buffett:'buffett.jpg', tepper:'tepper.jpg', klarman:'klarman.jpg',
+  smith:'smith.jpg', einhorn:'einhorn.jpg', pabrai:'pabrai.jpg' };
+const FOCUS = { buffett:'50% 26%', tepper:'50% 24%', klarman:'50% 22%',
+  smith:'50% 24%', einhorn:'50% 24%', pabrai:'50% 22%' };
+
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
+function rng(seed){let s=seed;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}}
+
+function geoPortrait(m){
+  const seed = hash(m.id);
+  const tones = ['#EAE2D0','#E3DAC6','#EFE7D6','#DED5C0','#E8DFCB'];
+  const bg = tones[Math.floor(seed*tones.length)%tones.length];
+  const r = rng(Math.floor(seed*1e6));
+  const cx = 34 + r()*30, cy = 30 + r()*16, rad = 22 + r()*10;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="${bg}"/>
+    <circle cx="${cx}" cy="${cy}" r="${rad}" fill="#B23A2A" opacity=".9"/>
+    <path d="M4 88 C22 70 40 62 50 62 C60 62 78 70 96 88 L96 100 L4 100 Z" fill="#C9BEA4"/>
+    <circle cx="50" cy="42" r="14" fill="#B3A88F"/>
+    <path d="M36 40 C36 28 44 24 50 24 C56 24 64 28 64 40 C64 34 58 31 50 31 C42 31 36 34 36 40 Z" fill="#8E8570"/>
+  </svg>`;
+}
+function portrait(m){
+  const geo = geoPortrait(m);
+  const f = PHOTO[m.id];
+  if(!f) return geo;
+  return `<img src="assets/portraits/${f}" alt="${esc(m.name)}" style="object-position:${FOCUS[m.id]||'50% 30%'}" onerror="this.remove()">${geo}`;
+}
+
+/* ============ 路由 ============ */
+const NAV = [
+  {id:'desk',   icon:'▤', label:'工作台'},
+  {id:'feed',   icon:'☰', label:'信息流'},
+  {id:'matrix', icon:'▦', label:'持仓对比'},
+  {id:'ai',     icon:'✦', label:'AI 分析'},
+  {id:'about',  icon:'✳', label:'数据说明'}
+];
+let route = {view:'desk'};
+function go(view, extra){
+  route = Object.assign({view}, extra||{});
+  render();
+  window.scrollTo({top:0});
+  const h = '#'+view+(extra&&extra.id?'/'+extra.id:'');
+  if(location.hash!==h) history.replaceState(null,'',h);
+}
+function renderNav(){
+  document.getElementById('nav').innerHTML = NAV.map(n=>{
+    const k = n.id==='desk' ? String(M.length) : '';
+    return `<a href="#${n.id}" class="${route.view===n.id?'on':''}" onclick="event.preventDefault();go('${n.id}')">
+      <i>${n.icon}</i>${n.label}<span class="k">${k}</span></a>`;
+  }).join('');
+}
+
+/* ============ 工作台 ============ */
+function viewDesk(){
+  const total = M.reduce((s,m)=>s+m.value,0);
+  const stocks = M.reduce((s,m)=>s+m.stocks,0);
+  const acts = M.reduce((s,m)=>s+m.stats.changed,0);
+  const period = periodLabel();
+  const asOf = asOfLabel();
+
+  let html = `
+    <div class="kicker">工作台 · OVERVIEW</div>
+    <h2 class="title">十位大师的持仓全景</h2>
+    <p class="sub">数据来自美国 SEC 13F 季度申报，经 Dataroma 聚合。当前申报期 ${esc(period)}，持仓截至 ${esc(asOf)}。每季度更新一次，滞后最长 45 天。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="l">申报总市值</div><div class="v">${money(total)}</div><div class="n">${M.length} 家机构合计</div></div>
+      <div class="kpi"><div class="l">持仓标的</div><div class="v">${stocks}</div><div class="n">去重后 ${uniqueSyms().length} 只</div></div>
+      <div class="kpi"><div class="l">本期动作</div><div class="v">${acts}</div><div class="n">建仓 / 增持 / 减持 / 清仓</div></div>
+      <div class="kpi"><div class="l">申报期</div><div class="v" style="font-size:19px">${esc(period)}</div><div class="n">截至 ${esc(asOf)}</div></div>
+    </div>
+    <div class="cards">`;
+
+  M.forEach(m=>{
+    const top = m.holdings[0] || {};
+    const s = m.stats;
+    html += `<div class="mcard" onclick="go('dossier',{id:'${m.id}'})">
+      <div class="av">${portrait(m)}</div>
+      <div>
+        <h3>${esc(m.name)}${s.changed ? `<span class="tag ${s.add+s.newPos>s.cut+s.exit?'up':'dn'}">${s.changed} 个动作</span>` : ''}</h3>
+        <div class="firm">${esc(m.firm)} · ${esc(m.en)}</div>
+        <div class="mrow">
+          <div><b>${money(m.value)}</b>申报市值</div>
+          <div><b>${m.stocks}</b>持仓数</div>
+          <div><b>${esc(CN[top.sym] || top.sym || '—')}</b>第一大 · ${top.weight != null ? top.weight.toFixed(1)+'%' : '—'}</div>
+          <div><b>${s.newPos + s.add}</b>加仓 · ${s.cut + s.exit} 减仓</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  return html;
+}
+function uniqueSyms(){
+  const set = new Set();
+  M.forEach(m=>m.holdings.forEach(h=>set.add(h.sym)));
+  return [...set];
+}
+
+/* ============ 持仓对比 ============ */
+let picked = new Set(['buffett','duan','lilu']);
+
+function viewMatrix(){
+  const sel = M.filter(m=>picked.has(m.id));
+  const map = {};
+  M.forEach(m=>m.holdings.forEach(h=>{
+    if(!map[h.sym]) map[h.sym] = {sym:h.sym, name:h.name, holders:[]};
+    map[h.sym].holders.push({id:m.id, weight:h.weight, action:h.action, delta:h.delta});
+  }));
+  const rows = Object.values(map)
+    .map(r=>({...r, sel: r.holders.filter(x=>picked.has(x.id))}))
+    .filter(r=>r.sel.length >= 2)
+    .sort((a,b)=> b.sel.length - a.sel.length || sumW(b) - sumW(a));
+
+  let html = `
+    <div class="kicker">交叉分析</div>
+    <h2 class="title">持仓对比</h2>
+    <p class="sub">勾选几位大师，看他们同时持有什么、各自仓位多少、最近是加还是减。只列出被<b>已选大师中 2 人以上</b>持有的标的。</p>
+    <div class="picker">
+      <div class="pl">选择大师（已选 ${sel.length} 位）</div>
+      <div class="chips">`;
+  M.forEach(m=>{
+    html += `<div class="chip ${picked.has(m.id)?'on':''}" onclick="togglePick('${m.id}')">
+      <span class="ci">${portrait(m)}</span>${esc(m.name)}</div>`;
+  });
+  html += `</div></div>`;
+
+  if(!sel.length){
+    html += `<div class="panel"><div class="empty">至少选一位大师</div></div>`;
+    return html;
+  }
+
+  html += `<div class="panel"><div class="ph">重叠矩阵 · ${rows.length} 只共同持仓</div>
+    <table class="mx"><thead><tr>
+      <th class="l">公司</th><th>持有人数</th>
+      ${sel.map(m=>`<th><div class="mh"><span class="ci">${portrait(m)}</span>${esc(m.name)}</div></th>`).join('')}
+    </tr></thead><tbody>`;
+
+  rows.forEach(r=>{
+    html += `<tr>
+      <td class="l"><div class="co">${esc(coMain(r))}</div><div class="sym">${esc(coSub(r))}</div></td>
+      <td><span class="cnt">${r.sel.length}</span></td>`;
+    sel.forEach(m=>{
+      const h = r.sel.find(x=>x.id===m.id);
+      if(!h){ html += `<td><span class="dash">—</span></td>`; return; }
+      const cls = h.action==='增持'||h.action==='新建仓' ? 'up' : h.action==='减持'||h.action==='清仓' ? 'dn' : '';
+      const label = h.action==='不变' ? '不变' : (h.action + (h.delta ? ' ' + Math.abs(h.delta).toFixed(1) + '%' : ''));
+      html += `<td><span class="w">${h.weight.toFixed(2)}%</span><span class="wa ${cls}">${esc(label)}</span></td>`;
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  return html;
+}
+function sumW(r){ return (r.sel||r.holders).reduce((s,h)=>s+h.weight,0); }
+function togglePick(id){
+  if(picked.has(id)){ if(picked.size===1) return; picked.delete(id); }
+  else picked.add(id);
+  render();
+}
+
+/* ============ 档案 ============ */
+function viewDossier(id){
+  const m = byId(id) || M[0];
+  const h = m.holdings;
+  const top = h[0] || {};
+  const s = m.stats;
+  const totalW = h.reduce((a,b)=>a+b.weight,0) || 1;
+
+  let html = `
+    <div class="back" onclick="go('desk')">← 返回工作台</div>
+    <div class="dhead">
+      <div class="av">${portrait(m)}</div>
+      <div>
+        <h1>${esc(m.name)}${s.changed?`<span class="tag ${s.add+s.newPos>s.cut+s.exit?'up':'dn'}">本期 ${s.changed} 个动作</span>`:''}</h1>
+        <div class="meta">${esc(m.en)} · ${esc(m.firm)}<br>
+          申报期 ${esc(m.period)} · 持仓截至 ${esc(m.asOf)} · 组合市值 ${money(m.value)}</div>
+        <div class="tags"><span class="tag">13F</span><span class="tag">${esc(m.code)}</span><span class="tag">${m.stocks} 只</span></div>
+      </div>
+      <div class="acts">
+        <button class="btn" onclick="go('matrix')">持仓对比</button>
+      </div>
+    </div>
+
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="l">申报市值</div><div class="v">${money(m.value)}</div><div class="n">${esc(m.asOf)}</div></div>
+      <div class="kpi"><div class="l">持仓数</div><div class="v">${m.stocks}</div><div class="n">申报口径</div></div>
+      <div class="kpi"><div class="l">第一大持仓</div><div class="v">${top.weight!=null?top.weight.toFixed(1)+'%':'—'}</div><div class="n">${esc(top.name||'—')}</div></div>
+      <div class="kpi"><div class="l">新建仓</div><div class="v">${s.newPos}</div><div class="n">本期新增标的</div></div>
+      <div class="kpi"><div class="l">增持 / 减持</div><div class="v">${s.add} / ${s.cut}</div><div class="n">按标的数计</div></div>
+      <div class="kpi"><div class="l">清仓</div><div class="v">${s.exit}</div><div class="n">本期全部卖出</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="bh">持仓集中度</div>
+        ${donut(h)}
+      </div>
+      <div class="box">
+        <div class="bh">持仓变动分布</div>
+        ${bars(s)}
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="tabs" id="tabs"></div>
+      <table class="hold"><thead><tr>
+        <th class="l rk">#</th><th class="l">公司</th><th>仓位占比</th><th>市值</th><th>本期动作</th>
+      </tr></thead><tbody id="holdbody"></tbody></table>
+    </div>`;
+
+  setTimeout(()=>renderHold(m), 0);
+  return html;
+}
+
+let holdFilter = '全部';
+function renderHold(m){
+  const tabs = document.getElementById('tabs');
+  const body = document.getElementById('holdbody');
+  if(!tabs || !body) return;
+  const s = m.stats;
+  const defs = [['全部', m.holdings.length], ['新建仓', s.newPos], ['增持', s.add], ['不变', s.hold], ['减持', s.cut], ['清仓', s.exit]];
+  tabs.innerHTML = defs.map(([k,n])=>
+    `<button class="${holdFilter===k?'on':''}" onclick="setHoldFilter('${k}','${m.id}')">${k}<span class="n">${n}</span></button>`).join('');
+
+  const list = holdFilter==='全部' ? m.holdings : m.holdings.filter(h=>h.action===holdFilter);
+  if(!list.length){ body.innerHTML = `<tr><td colspan="5"><div class="empty">这个分类下没有标的</div></td></tr>`; return; }
+  body.innerHTML = list.map((h,i)=>{
+    const cls = h.action==='增持'||h.action==='新建仓' ? 'up' : h.action==='减持'||h.action==='清仓' ? 'dn' : 'flat';
+    const label = h.action==='不变' ? '不变' : h.action + (h.delta ? ' ' + (h.delta>0?'+':'') + h.delta.toFixed(1) + '%' : '');
+    return `<tr>
+      <td class="l rk">${i+1}</td>
+      <td class="l"><div class="co">${esc(coMain(h))}</div><div class="sym">${esc(coSub(h))}</div></td>
+      <td><span class="w">${h.weight.toFixed(2)}%</span></td>
+      <td>${money(h.value)}</td>
+      <td><span class="delta ${cls}">${esc(label)}</span></td>
+    </tr>`;
+  }).join('');
+}
+function setHoldFilter(k,id){ holdFilter = k; renderHold(byId(id)); }
+
+/* 饼图 */
+function donut(h){
+  const top = h.slice(0,8);
+  const restW = h.slice(8).reduce((a,b)=>a+b.weight,0);
+  const data = top.map(x=>({name:x.name, sym:x.sym, w:x.weight}));
+  if(restW > 0.01) data.push({name:'其他持仓', w:+restW.toFixed(2)});
+  const total = data.reduce((a,b)=>a+b.w,0) || 1;
+  const colors = ['#1C1A17','#B08A3E','#B23A2A','#6E6455','#8A9AA8','#7E6B8E','#8E9B7A','#C4B08A','#D8CFB8'];
+  let a0 = -Math.PI/2, paths = '';
+  const R = 78, r = 46, cx = 92, cy = 92;
+  data.forEach((d,i)=>{
+    const a1 = a0 + (d.w/total) * Math.PI*2;
+    const large = a1-a0 > Math.PI ? 1 : 0;
+    const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0);
+    const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1);
+    const x2 = cx + r*Math.cos(a1), y2 = cy + r*Math.sin(a1);
+    const x3 = cx + r*Math.cos(a0), y3 = cy + r*Math.sin(a0);
+    paths += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 ${large} 0 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="${colors[i%colors.length]}"/>`;
+    a0 = a1;
+  });
+  return `<div style="display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center">
+    <svg viewBox="0 0 184 184" style="width:100%">${paths}</svg>
+    <div class="legend">${data.map((d,i)=>
+      `<div class="li"><span class="dot" style="background:${colors[i%colors.length]}"></span>
+        <span class="nm">${esc(CN[d.sym] || d.name)}</span><span class="pc">${d.w.toFixed(1)}%</span></div>`).join('')}</div>
+  </div>`;
+}
+/* 变动条形图 */
+function bars(s){
+  const rows = [['新建仓', s.newPos, '#B08A3E'], ['增持', s.add, '#8A7A3E'], ['减持', s.cut, '#B23A2A'], ['清仓', s.exit, '#8E4A3A']];
+  const max = Math.max(...rows.map(r=>r[1]), 1);
+  return `<div style="padding:8px 0">${rows.map(([k,v,c])=>{
+    const w = Math.max(2, v/max*100);
+    return `<div style="display:grid;grid-template-columns:52px 1fr 28px;gap:10px;align-items:center;margin-bottom:14px">
+      <span style="font-size:11.5px;color:var(--ink2)">${k}</span>
+      <span style="height:22px;background:${c};width:${w}%;display:block"></span>
+      <span style="font-family:var(--serif);font-size:13px;font-weight:600">${v}</span>
+    </div>`;
+  }).join('')}
+  <div style="font-size:10.5px;color:var(--faint);margin-top:6px">不变 ${s.hold} 只未计入</div></div>`;
+}
+
+/* ============ 信息流 ============ */
+let fAct = '全部';
+function viewFeed(){
+  const acts = ['全部','新建仓','增持','减持','清仓'];
+  const items = [];
+  M.forEach(m=>{
+    m.holdings.forEach(h=>{
+      if(h.action === '不变') return;
+      items.push({m, h});
+    });
+  });
+  items.sort((a,b)=> Math.abs(b.h.delta) - Math.abs(a.h.delta));
+  const list = fAct==='全部' ? items : items.filter(x=>x.h.action===fAct);
+
+  let html = `
+    <div class="kicker">信息流 · ACTIVITY</div>
+    <h2 class="title">本期持仓动作</h2>
+    <p class="sub">只看 13F 申报里“变了”的部分：谁新建了仓、谁加了、谁跑了。按变动幅度排序，幅度是该标的的仓位变化百分比。</p>
+    <div class="flt">
+      <span style="font-size:10.5px;letter-spacing:.14em;color:var(--faint);margin-right:6px">动作类型</span>
+      ${acts.map(a=>`<button class="chip ${fAct===a?'on':''}" onclick="fAct='${a}';render()">${a}${a==='全部'?` ${items.length}`:''}</button>`).join('')}
+    </div>`;
+
+  if(!list.length) html += `<div class="empty">这个筛选下没有动作</div>`;
+
+  list.slice(0,60).forEach(({m,h})=>{
+    const cls = h.action==='增持'||h.action==='新建仓' ? 'up' : 'dn';
+    html += `<div class="fi">
+      <div class="fd">${esc(m.period)}<em>${esc(m.asOf)}</em></div>
+      <div>
+        <div class="src">
+          <span class="ci" onclick="go('dossier',{id:'${m.id}'})" style="cursor:pointer">${portrait(m)}</span>
+          <span style="color:var(--ink2);cursor:pointer" onclick="go('dossier',{id:'${m.id}'})">${esc(m.name)}</span>
+          <span>· ${esc(m.firm)}</span>
+          <span class="tag ${cls}" style="margin-left:auto">${esc(h.action)}${h.delta && h.action!=='新建仓' && h.action!=='清仓' ? ' '+(h.delta>0?'+':'')+h.delta.toFixed(1)+'%' : ''}</span>
+        </div>
+        <h3>${esc(coMain(h))}<span style="font-size:12px;color:var(--muted);font-weight:400;margin-left:8px">${esc(coSub(h))}</span></h3>
+        <div class="sum">当前仓位 ${h.weight.toFixed(2)}%，市值 ${money(h.value)}，持有 ${h.shares.toLocaleString()} 股。${actionText(h, m)}</div>
+        <div class="tags"><span>仓位 ${h.weight.toFixed(2)}%</span><span>${h.shares.toLocaleString()} 股</span><span>${money(h.value)}</span></div>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+function actionText(h, m){
+  if(h.action==='新建仓') return `这是 ${esc(m.name)} 本期首次出现在该标的的 13F 名单里。`;
+  if(h.action==='清仓') return `${esc(m.name)} 已全部卖出该标的，本期从名单中消失。`;
+  if(h.action==='增持') return `股数较上期增加 ${Math.abs(h.delta).toFixed(1)}%。`;
+  if(h.action==='减持') return `股数较上期减少 ${Math.abs(h.delta).toFixed(1)}%。`;
+  return '';
+}
+
+
+function viewAI(){
+  const A = window.ANALYSIS || {items:[], method:''};
+  let html = `
+    <div class="kicker">AI 分析 · 每期自动生成</div>
+    <h2 class="title">这一期数据里，什么值得看</h2>
+    <p class="sub">${esc(A.intro || '')} 生成于 ${esc(A.generated || '')}，对应申报期 ${esc(A.period || '')}。</p>
+    <div style="margin-top:26px">`;
+  (A.items || []).forEach((it, i) => {
+    html += `<div class="aiitem">
+      <div class="ainum">${String(i+1).padStart(2,'0')}</div>
+      <div class="aibody">
+        <h3>${esc(it.title)}</h3>
+        <div class="aistat">${esc(it.stat || '')}</div>
+        <p class="ailead">${esc(it.lead)}</p>
+        ${String(it.body || '').split(/\n{2,}/).map(p => `<p class="aip">${esc(p)}</p>`).join('')}
+        <div class="tags">${(it.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>
+    <div class="aimethod">
+      <div class="hlt">方法说明</div>
+      <p>${esc(A.method || '')}</p>
+    </div>`;
+  return html;
+}
+
+/* ============ 数据说明 ============ */
+function viewAbout(){
+  return `
+  <div class="kicker">DATA · 数据说明</div>
+  <h2 class="title">这些数字从哪来</h2>
+  <p class="sub">一句话：全部来自美国 SEC 的 13F 季度申报，没有一条是估的。</p>
+  <div class="panel" style="padding:22px 26px;line-height:2.05;font-size:13px;color:var(--ink2)">
+    <b style="font-family:var(--serif);font-size:15px;color:var(--ink)">① 13F 是什么</b><br>
+    管理超过 1 亿美元美国股票的机构，每季度必须向 SEC 申报持仓：持有哪些股票、多少股、市值多少。这是公开文件，任何人都能查。<br><br>
+    <b style="font-family:var(--serif);font-size:15px;color:var(--ink)">② 为什么滞后</b><br>
+    申报截止是季度结束后 45 天内。所以你现在看到的 ${esc(periodLabel())} 持仓，实际反映的是 ${esc(asOfLabel())} 那天的仓位——可能已经变了。本期十份申报并不都在同一个季度，各人卡片上标的是各自的申报期。<br><br>
+    <b style="font-family:var(--serif);font-size:15px;color:var(--ink)">③ 三个必须知道的坑</b><br>
+    · <b>只报多头</b>：13F 只要求披露做多股票，空头、期权、衍生品基本不报，所以对冲基金的真实风险敞口看不全。<br>
+    · <b>不报成本</b>：只有季度末的市值和股数，不知道他是什么价位买的。<br>
+    · <b>可申请保密</b>：部分机构能向 SEC 申请延迟披露特定持仓。<br><br>
+    <b style="font-family:var(--serif);font-size:15px;color:var(--ink)">④ 本期数据</b><br>
+    抓取时间 ${esc(META.fetched||'')} · 来源 ${esc(META.source||'')} · ${M.length} 位管理人 · 共 ${M.reduce((s,m)=>s+m.stocks,0)} 条持仓记录<br>
+    「增持 / 减持」的百分比是<b>股数变化</b>，不是仓位占比变化。
+  </div>`;
+}
+
+/* ============ 渲染 ============ */
+function render(){
+  renderNav();
+  const app = document.getElementById('app');
+  if(route.view==='desk') app.innerHTML = viewDesk();
+  else if(route.view==='matrix') app.innerHTML = viewMatrix();
+  else if(route.view==='feed') app.innerHTML = viewFeed();
+  else if(route.view==='dossier') app.innerHTML = viewDossier(route.id);
+  else if(route.view==='ai') app.innerHTML = viewAI();
+  else app.innerHTML = viewAbout();
+  const fv = document.getElementById('footver');
+  if(fv && M[0]) fv.textContent = '13F / ' + periodShort();
+  const fs2 = document.getElementById('footsrc');
+  if(fs2){
+    const n = META.fetched ? Math.floor((Date.now() - new Date(META.fetched + 'T00:00:00').getTime())/864e5) : 0;
+    if(n > 5) fs2.innerHTML = '<span style="color:var(--red)">⚠ ' + n + ' 天没抓取</span>';
+    else fs2.textContent = '数据：SEC 13F · Dataroma';
+  }
+}
+(function boot(){
+  const h = location.hash.replace('#','');
+  if(h){
+    const p = h.split('/');
+    if(['desk','feed','matrix','about','ai','dossier'].includes(p[0])) route = {view:p[0], id:p[1]};
+  }
+  render();
+})();
+</script>
+</body>
+</html>

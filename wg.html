@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WG 热门 48 · 插卡屋</title>
+<meta name="description" content="WGPlayground 热门 48 款外部试玩：中文名、分类、一句说明；游戏含广告，插卡屋不参与分成、无收益。">
+<style>
+  :root{
+    --paper:#f2ede1;--paper2:#fbf7ed;--ink:#15140f;--ink-soft:#3d392e;--muted:#6d6757;
+    --line:rgba(21,20,15,.14);--line-2:rgba(21,20,15,.3);
+    --red:#d5432b;--blue:#25409f;--olive:#5f7226;--plum:#6a3a86;--teal:#0d6d63;--gold:#c58a1d;--stage:#0d100b;
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular","Cascadia Mono","JetBrains Mono",Consolas,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.42;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
+  .wrap{width:100%;max-width:1220px;margin:0 auto;padding:0 28px}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(242,237,225,.92);backdrop-filter:blur(10px) saturate(1.1);border-bottom:1.5px solid var(--ink)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:18px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .brand .slot{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:4px;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 10px var(--mono);letter-spacing:.03em;box-shadow:2px 2px 0 var(--ink)}
+  .brand .cn{font-family:var(--serif);font-weight:900;font-size:23px;letter-spacing:.02em;white-space:nowrap}
+  .brand .en{font:600 9px var(--mono);letter-spacing:.16em;color:var(--muted);border-left:1px solid var(--line-2);padding-left:9px;margin-left:2px}
+  .nav{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+  .navlink{padding:9px 13px;font-size:14px;font-weight:500;color:var(--ink-soft);border-radius:3px;white-space:nowrap}
+  .navlink:hover{background:rgba(21,20,15,.07);color:var(--ink)}
+  .back-slot{color:var(--red);font-weight:600}
+  .back-home{color:var(--ink);font-weight:600}
+
+  .hero{padding:30px 0 18px}
+  .eyebrow{display:flex;align-items:center;gap:9px;font:700 10px var(--mono);letter-spacing:.16em;color:var(--blue)}
+  .eyebrow::before{content:"";width:28px;height:2px;background:currentColor}
+  .hero h1{margin:10px 0 9px;font-family:var(--serif);font-size:clamp(40px,6.4vw,70px);line-height:.98;font-weight:900;letter-spacing:-.05em}
+  .hero h1 em{font-style:normal;color:var(--blue)}
+  .hero .lead{max-width:48em;font-size:14.5px;line-height:1.7;color:var(--ink-soft)}
+  .hero .lead b{font-weight:700;background:linear-gradient(transparent 62%,rgba(37,64,159,.18) 0)}
+
+  .warning{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:17px 0 0;padding:13px 15px;border:2px solid var(--ink);background:var(--gold);box-shadow:5px 5px 0 var(--ink)}
+  .warning .ad{display:grid;place-items:center;width:42px;height:42px;border:2px solid var(--ink);background:var(--red);color:#fff;font:900 12px var(--mono);letter-spacing:.06em;transform:rotate(-3deg)}
+  .warning p{margin:0;font-size:12.5px;line-height:1.55;font-weight:600}
+  .warning p b{font-weight:900}
+  .warning .zero{font:900 10px var(--mono);letter-spacing:.08em;white-space:nowrap;border-bottom:2px solid var(--ink);padding-bottom:3px}
+
+  .toolbar{position:sticky;top:66px;z-index:35;margin-top:24px;padding:10px 0 9px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:rgba(242,237,225,.96);backdrop-filter:blur(8px)}
+  .toolbar-in{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+  .chip{border:1px solid var(--line-2);background:rgba(255,253,248,.6);padding:4px 8px;font:700 10px/1.4 var(--mono);letter-spacing:.04em;white-space:nowrap;color:var(--ink-soft);border-radius:2px}
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+  .chip em{font-style:normal;opacity:.68;margin-left:4px;font-size:9px}
+  .sort-note{flex:0 0 auto;padding-top:4px;font:600 9px/1.5 var(--mono);letter-spacing:.06em;color:var(--muted);text-align:right}
+
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:24px 0 12px}
+  .section-head h2{font-family:var(--serif);font-size:24px}
+  .section-head p{margin:0;font:600 10px var(--mono);letter-spacing:.06em;color:var(--muted);text-align:right}
+
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+  .card{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--paper2);border:2px solid var(--ink);border-radius:5px;box-shadow:4px 5px 0 rgba(21,20,15,.16);padding:0;overflow:hidden;transition:transform .14s ease,box-shadow .14s ease}
+  .card:hover,.card:focus-visible{transform:translate(-2px,-3px);box-shadow:7px 8px 0 rgba(21,20,15,.22);outline:none}
+  .card .cover{position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:2px solid var(--ink);background:#15140f}
+  .card .cover img{width:100%;height:100%;object-fit:cover}
+  .card .cover .rank{position:absolute;left:8px;top:8px;z-index:2;padding:3px 6px;background:var(--gold);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:900 9px var(--mono);letter-spacing:.03em}
+  .card .cover .ad{position:absolute;right:8px;top:8px;z-index:2;padding:3px 5px;background:var(--red);color:#fff;border:1.5px solid var(--ink);font:800 8px var(--mono);letter-spacing:.04em}
+  .card .cover .fresh{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 6px;background:var(--paper2);border:1.5px solid var(--ink);font:800 8px var(--mono);letter-spacing:.03em;color:var(--red)}
+  .card .body{padding:10px 11px 9px;display:flex;flex-direction:column;flex:1}
+  .card h3{display:flex;flex-direction:column;gap:2px;font-family:var(--serif);font-size:18px;line-height:1.22;letter-spacing:.01em}
+  .card h3 .en{font:600 8px/1.35 var(--mono);letter-spacing:.03em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .desc{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+  .card .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font:700 8px/1.3 var(--mono);letter-spacing:.03em;color:var(--muted)}
+  .card .cat{background:rgba(37,64,159,.08);border:1px solid rgba(37,64,159,.25);color:var(--blue);padding:2px 4px}
+  .card .heat{color:var(--red)}
+  .card .dev{margin-left:auto;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .play{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font:800 10px var(--mono);letter-spacing:.05em;color:var(--red)}
+  .card .play::after{content:"↗";font-size:12px}
+
+  .note{margin:22px 0 0;padding:14px 16px;border:1.5px solid var(--line-2);background:rgba(255,253,248,.55);font-size:12px;line-height:1.7;color:var(--ink-soft)}
+  .note b{color:var(--ink)}
+  .note a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+  .foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-top:28px;padding:17px 0 40px;border-top:1.5px solid var(--ink);font-size:11.5px;color:var(--muted)}
+  .foot b{color:var(--ink)}
+  .foot .mark{font:600 9px var(--mono);letter-spacing:.12em;white-space:nowrap}
+
+  .stage{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(13,16,11,.92)}
+  .stage.open{display:flex}
+  .panel{display:flex;flex-direction:column;width:min(1080px,100%);max-height:calc(100vh - 36px);border:2px solid var(--ink);background:var(--paper);box-shadow:12px 12px 0 rgba(0,0,0,.45)}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;background:var(--ink);color:var(--paper2);border-bottom:2px solid var(--ink)}
+  .panel-head .ttl{font-family:var(--serif);font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel-head .x{border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--paper2);padding:3px 10px;font:700 11px var(--mono)}
+  .frame-wrap{position:relative;flex:1;min-height:0;background:var(--stage)}
+  .frame-wrap iframe{display:block;width:100%;height:min(64vh,620px);border:0;background:var(--stage)}
+  .panel-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;background:var(--paper2);border-top:1.5px solid var(--ink);font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+  .panel-foot b{color:var(--red)}
+  .panel-foot a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .load-note{position:absolute;left:10px;top:10px;z-index:2;padding:5px 8px;background:var(--gold);border:1.5px solid var(--ink);font:700 9px var(--mono);letter-spacing:.03em;color:var(--ink)}
+
+  @media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:860px){
+    .wrap{padding:0 18px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .hero h1{font-size:clamp(38px,11vw,58px)}
+    .warning{grid-template-columns:auto 1fr;gap:10px}
+    .warning .zero{grid-column:2;justify-self:start}
+    .toolbar-in{flex-direction:column;gap:7px}
+    .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}
+    .sort-note{text-align:left;padding-top:0}
+    .top .brand .en{display:none}
+  }
+  @media (max-width:560px){
+    .top .en{display:none}
+    .brand .cn{font-size:21px}
+    .navlink{padding:8px 8px;font-size:13px}
+    .grid{grid-template-columns:1fr}
+    .section-head p{display:none}
+    .frame-wrap iframe{height:52vh}
+    .panel-foot{font-size:9.5px}
+    .card h3{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/slot1.html" aria-label="回到插卡屋卡带墙">
+    <span class="slot">WG<br>AD</span>
+    <span class="cn">WG 热门 48</span>
+    <span class="en">EXTERNAL GAMES</span>
+  </a>
+  <nav class="nav">
+    <a class="navlink back-slot" href="/slot1.html">← 卡带墙</a>
+    <a class="navlink back-home" href="/index.html">← 工作台</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">WGPLAYGROUND · MOST PLAYED 48</div>
+    <h1><em>48</em> 款外部热门</h1>
+    <p class="lead">按 WGPlayground 的游玩次数排的 48 款；<b>中文名、分类和一句说明是本站翻的</b>，点卡片才加载游戏。它们不在插卡屋的 59 张卡带里，游戏仍然跑在 WG 的 iframe 里。</p>
+  </section>
+
+  <div class="warning" role="note" aria-label="广告与收益说明">
+    <span class="ad">AD</span>
+    <p><b>这些游戏有广告。</b> 游戏开始前、退出时或画面角落可能出现 WGPlayground 的广告。广告收益归 WGPlayground，<b>插卡屋不参与分成，也没有收益</b>。</p>
+    <span class="zero">有广告 · 本站 0 收益</span>
+  </div>
+
+  <div class="toolbar"><div class="toolbar-in">
+    <div class="chips" id="chips" aria-label="按分类筛选"></div>
+    <div class="sort-note">按游玩次数 · 全时段 36 + 本月新热 12</div>
+  </div></div>
+
+  <div class="section-head">
+    <h2>热门 48</h2>
+    <p>CLICK TO LOAD · IFRAME BY WGPLAYGROUND</p>
+  </div>
+
+  <section class="grid" id="grid" aria-label="WG 热门游戏的 48 张卡片"></section>
+
+  <div class="note">
+    <b>怎么读这页：</b> 第 1–36 名来自 WG 的全时段 Most played，第 37–48 名是本月新增热门；排名按 `plays` 从高到低。中文说明为本站人工翻译，方便先判断“这游戏是干什么的”，不是官方中文文案。想看完整目录去 <a href="https://www.wgplayground.com/" target="_blank" rel="noopener">WGPlayground 官网 ↗</a>，站上共 3,100+ 款。
+  </div>
+
+  <footer class="foot">
+    <span><b>插卡屋 · WG 热门 48</b><br>游戏与广告均由 WGPlayground 提供；本站不参与分成、无收益。</span>
+    <span class="mark">WG / 48 IFRAMES / NO REVENUE</span>
+  </footer>
+</main>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-title">
+  <div class="panel">
+    <div class="panel-head"><span class="ttl" id="stage-title">WG 试玩</span><button class="x" id="stage-close" aria-label="关闭试玩">关闭 ×</button></div>
+    <div class="frame-wrap">
+      <span class="load-note" id="load-note">正在加载 · 首次可能要过 WG 的安全验证</span>
+      <iframe id="frame" title="WGPlayground 游戏" allow="fullscreen; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="panel-foot">
+      <span><b>有广告 · 本站 0 收益</b> · 广告归 WGPlayground</span>
+      <a href="https://www.wgplayground.com/" target="_blank" rel="noopener" id="fallback">画面空白？去 WG 原站打开 ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAMES = [{"rank":1,"name":"Hazmob.io","zhName":"Hazmob 枪战","zhDesc":"多人第一人称射击，团队死斗、占点、枪战竞速等模式连打。","catEn":"Action","catZh":"动作","by":"Hazmob","plays":3746241,"hash":"b7491702970e3b0b6de397f80a0a1844","page":"https://www.wgplayground.com/game/hazmob/hazmob-io","period":"all","thumb":"wg-thumbs/01.jpg"},{"rank":2,"name":"Stunt Cars Pro","zhName":"特技豪车 Pro","zhDesc":"开豪车在 3D 城市和特技场里漂移、飞跃、撞障碍。","catEn":"Cars","catZh":"竞速","by":"Galatrix","plays":2060968,"hash":"96078fb4b1eb5f8506e12584a1c46822","page":"https://www.wgplayground.com/game/galatrix/stunt-cars-pro","period":"all","thumb":"wg-thumbs/02.jpg"},{"rank":3,"name":"Army force war","zhName":"军队战争","zhDesc":"经典战场风格射击，拿枪冲锋、清理敌军。","catEn":"Casual","catZh":"休闲","by":"GAMEPUSH","plays":670149,"hash":"475771a976833594f553c1a7a4ccc659","page":"https://www.wgplayground.com/game/gamepush/army-force-war","period":"all","thumb":"wg-thumbs/03.jpg"},{"rank":4,"name":"Military Strike","zhName":"军事打击","zhDesc":"现代战争题材 FPS，强调精准射击和快速反应。","catEn":"Action","catZh":"动作","by":"GAMEPUSH","plays":321049,"hash":"284319b4611644d3c87feee95afb3ada","page":"https://www.wgplayground.com/game/gamepush/military-strike","period":"all","thumb":"wg-thumbs/04.jpg"},{"rank":5,"name":"Gladiator Fights","zhName":"角斗士格斗","zhDesc":"扮演古罗马角斗士，在竞技场里近战对决。","catEn":"Action","catZh":"动作","by":"GAMEPUSH","plays":303359,"hash":"3e8fd3bb3f05ab466e932e8adc4121e5","page":"https://www.wgplayground.com/game/gamepush/gladiator-fights","period":"all","thumb":"wg-thumbs/05.jpg"},{"rank":6,"name":"Vexon","zhName":"Vexon 枪战","zhDesc":"离线可玩的 FPS 枪战，关卡式射击和反应挑战。","catEn":"Action","catZh":"动作","by":"LUCKY TRY","plays":277267,"hash":"a7ae750e0acb798e13ea47d778a5739c","page":"https://www.wgplayground.com/game/lucky-try/vexon","period":"all","thumb":"wg-thumbs/06.jpg"},{"rank":7,"name":"Bus Driver Simulator 3D","zhName":"3D 巴士司机","zhDesc":"驾驶不同巴士穿梭洛杉矶等城市，按路线接送乘客。","catEn":"Simulation","catZh":"模拟","by":"GAMEPUSH","plays":259437,"hash":"f63626b450555c3d996474cc0c7d2d7d","page":"https://www.wgplayground.com/game/gamepush/bus-driver-simulator-3d","period":"all","thumb":"wg-thumbs/07.jpg"},{"rank":8,"name":"Strykon","zhName":"Strykon 战术枪战","zhDesc":"战术 FPS，动态枪战和任务推进。","catEn":"Action","catZh":"动作","by":"LUCKY TRY","plays":258681,"hash":"62a6c43aa0a58f9f5c875c3ef1f9f0f2","page":"https://www.wgplayground.com/game/lucky-try/strykon","period":"all","thumb":"wg-thumbs/08.jpg"},{"rank":9,"name":"2 Player Crazy Racer","zhName":"双人疯狂赛车","zhDesc":"60 年代复古画风的双人赛车，同屏竞速。","catEn":"Cars","catZh":"竞速","by":"Galatrix","plays":250240,"hash":"e359043d79f00af5c9ecdc90458e3516","page":"https://www.wgplayground.com/game/galatrix/2-player-crazy-racer","period":"all","thumb":"wg-thumbs/09.jpg"},{"rank":10,"name":"Fun Colors","zhName":"趣味填色","zhDesc":"填色和自由绘画，适合放松的创意小游戏。","catEn":"Art","catZh":"创意","by":"RAD BROTHERS","plays":226720,"hash":"7ec3ae1957683ba976caac108d41af5a","page":"https://www.wgplayground.com/game/rad-brothers/fun-colors","period":"all","thumb":"wg-thumbs/10.jpg"},{"rank":11,"name":"Match Match","zhName":"火柴算式","zhDesc":"移动或增减火柴，让错误算式重新成立。","catEn":"Puzzles","catZh":"解谜","by":"slimoban","plays":205913,"hash":"8050b33fad1f838b32abd9e193e50e51","page":"https://www.wgplayground.com/game/slimoban/match-match","period":"all","thumb":"wg-thumbs/11.jpg"},{"rank":12,"name":"FRAGEN","zhName":"FRAGEN 枪战","zhDesc":"快节奏多人枪战，多种模式切换。","catEn":"Action","catZh":"动作","by":"LUCKY TRY","plays":198887,"hash":"2b09118f62fcdb697a7deae6c3d8e43e","page":"https://www.wgplayground.com/game/lucky-try/fragen","period":"all","thumb":"wg-thumbs/12.jpg"},{"rank":13,"name":"Screws Master","zhName":"拧螺丝大师","zhDesc":"拧下螺丝、拆开金属条，解开层层机关。","catEn":"Casual","catZh":"休闲","by":"GAMEPUSH","plays":191142,"hash":"66d09c5566f6dd308d549fec88402be8","page":"https://www.wgplayground.com/game/gamepush/screws-master","period":"all","thumb":"wg-thumbs/13.jpg"},{"rank":14,"name":"Duck Duck 2","zhName":"鸭子冒险 2","zhDesc":"控制小鸭穿越地形，收集钥匙打开下一关。","catEn":"Action","catZh":"动作","by":"Zorlex","plays":190554,"hash":"1e29acd8214dbe2e2ef895d9ec2288db","page":"https://www.wgplayground.com/game/zorlex/duck-duck-2","period":"all","thumb":"wg-thumbs/14.jpg"},{"rank":15,"name":"Bus Escape: Traffic Jam","zhName":"巴士脱困","zhDesc":"挪动巴士解开停车场堵局，把车开出去。","catEn":"Puzzles","catZh":"解谜","by":"games104","plays":185562,"hash":"49eb32f672c0055591434da3fc95cee2","page":"https://www.wgplayground.com/game/games104/bus-escape-traffic-jam","period":"all","thumb":"wg-thumbs/15.jpg"},{"rank":16,"name":"Pop It Master","zhName":"泡泡按压大师","zhDesc":"按泡泡、捏 Simple Dimple，收集 140 款解压玩具。","catEn":"Arcade","catZh":"街机","by":"RAD BROTHERS","plays":181721,"hash":"4bbfa18f1d30081e62aa1a45535fbfe6","page":"https://www.wgplayground.com/game/rad-brothers/pop-it-master","period":"all","thumb":"wg-thumbs/16.jpg"},{"rank":17,"name":"BoxBulletCraft","zhName":"方块枪战","zhDesc":"方块战场里的双人射击竞技，五张地图。","catEn":"2Players","catZh":"双人","by":"GAMEPUSH","plays":180180,"hash":"c91d8be56cc7529b546e968ea3abc426","page":"https://www.wgplayground.com/game/gamepush/boxbulletcraft","period":"all","thumb":"wg-thumbs/17.jpg"},{"rank":18,"name":"The Best Russian Billiards","zhName":"俄式台球","zhDesc":"3D 俄式台球，按经典规则瞄准、走位、进球。","catEn":"Multiplayer","catZh":"多人","by":"dreamteamdevelopers","plays":179523,"hash":"1c4e1260dd6963b345a4f9a7e576a513","page":"https://www.wgplayground.com/game/dreamteamdevelopers/the-best-russian-billiards","period":"all","thumb":"wg-thumbs/18.jpg"},{"rank":19,"name":"Checkers by fireplace","zhName":"壁炉跳棋","zhDesc":"壁炉旁的双人跳棋，传统棋盘规则。","catEn":"Educational","catZh":"教育","by":"GAMEPUSH","plays":176828,"hash":"3cd8375c9c3f040c7e43570ccec46b75","page":"https://www.wgplayground.com/game/gamepush/checkers-by-fireplace","period":"all","thumb":"wg-thumbs/19.jpg"},{"rank":20,"name":"Merge Grabber: Race to 2048","zhName":"合并冲刺 2048","zhDesc":"边跑边合并角色，把队伍数字冲到 2048。","catEn":"Arcade","catZh":"街机","by":"GAMEPUSH","plays":146187,"hash":"2256224e9437491b18f7eedf02f35b2b","page":"https://www.wgplayground.com/game/gamepush/merge-grabber-race-to-2048","period":"all","thumb":"wg-thumbs/20.jpg"},{"rank":21,"name":"Heart Box","zhName":"心形盒子","zhDesc":"物理机关解谜，帮小机器人 Robby 一路充电。","catEn":"Puzzles","catZh":"解谜","by":"RAD BROTHERS","plays":131103,"hash":"8be056b727f5da54c051af3a2b873cda","page":"https://www.wgplayground.com/game/rad-brothers/heart-box","period":"all","thumb":"wg-thumbs/21.jpg"},{"rank":22,"name":"Car Football","zhName":"汽车足球","zhDesc":"怪兽卡车踢足球，双人同屏抢球射门。","catEn":"Cars","catZh":"竞速","by":"Galatrix","plays":123500,"hash":"bad97d0c4bea1dd9b17bdea5195d9ebd","page":"https://www.wgplayground.com/game/galatrix/car-football","period":"all","thumb":"wg-thumbs/22.jpg"},{"rank":23,"name":"Favorite Puzzles","zhName":"最爱拼图","zhDesc":"海量美图拼图，拖拽碎片还原画面。","catEn":"Card & Board","catZh":"棋牌","by":"RAD BROTHERS","plays":120572,"hash":"20cf807672063414f865c213980f8c88","page":"https://www.wgplayground.com/game/rad-brothers/favorite-puzzles","period":"all","thumb":"wg-thumbs/23.jpg"},{"rank":24,"name":"Fuji Leaper","zhName":"富士跳跃者","zhDesc":"青蛙在丛林里跳跃，打蜜蜂、吃道具、拿高分。","catEn":"Action","catZh":"动作","by":"Hyper Code","plays":117389,"hash":"1493103420b4ebb8c811e983c59b117f","page":"https://www.wgplayground.com/game/hyper-code/fuji-leaper","period":"all","thumb":"wg-thumbs/24.jpg"},{"rank":25,"name":"Craft of Wars","zhName":"方块战争","zhDesc":"红蓝方块军队对战，占点、造兵、推线。","catEn":"Action","catZh":"动作","by":"GAMEPUSH","plays":109092,"hash":"5e3559a590c7e9edfa720ea984dccfeb","page":"https://www.wgplayground.com/game/gamepush/craft-of-wars","period":"all","thumb":"wg-thumbs/25.jpg"},{"rank":26,"name":"MathPup Math Adventure 2","zhName":"数学小狗 2","zhDesc":"做加减法把数字送进正确答案，带小狗走到出口。","catEn":"Educational","catZh":"教育","by":"MathNook","plays":107440,"hash":"25adb3c179a9bd7d1cd3def691b2efe5","page":"https://www.wgplayground.com/game/mathnook/mathpup-math-adventure-2","period":"all","thumb":"wg-thumbs/26.jpg"},{"rank":27,"name":"Crazy Drifter","zhName":"疯狂漂移","zhDesc":"城市街道漂移赛，连续甩尾拿高分。","catEn":"Cars","catZh":"竞速","by":"Galatrix","plays":104049,"hash":"5d6531db069d7977c1f9600d4823a37c","page":"https://www.wgplayground.com/game/galatrix/crazy-drifter","period":"all","thumb":"wg-thumbs/27.jpg"},{"rank":28,"name":"Nitro Burnout","zhName":"氮气燃烧","zhDesc":"氮气加速的高速竞速，冲过车流和赛道。","catEn":"Sports","catZh":"体育","by":"GAMEPUSH","plays":93861,"hash":"abf8f507d4fdf642845de0056d4c5f07","page":"https://www.wgplayground.com/game/gamepush/nitro-burnout","period":"all","thumb":"wg-thumbs/28.jpg"},{"rank":29,"name":"INKWAY","zhName":"画线通车","zhDesc":"画一条线变成路，引导汽车安全到达终点。","catEn":"Action","catZh":"动作","by":"Zorlex","plays":88217,"hash":"475d44942658da0bea4e0aa31b4dae17","page":"https://www.wgplayground.com/game/zorlex/inkway","period":"all","thumb":"wg-thumbs/29.jpg"},{"rank":30,"name":"Tractor Delivery","zhName":"拖拉机送货","zhDesc":"开拖拉机把货物从仓库运到工厂，越送越多。","catEn":"Arcade","catZh":"街机","by":"New Kids Games","plays":87884,"hash":"ea279982d16776b6253fe12301de5300","page":"https://www.wgplayground.com/game/new-kids-games/tractor-delivery","period":"all","thumb":"wg-thumbs/30.jpg"},{"rank":31,"name":"Legends Arena","zhName":"传奇竞技场","zhDesc":"2v2 / 3v3 / 5v5 团队射击，占点与配合。","catEn":"Action","catZh":"动作","by":"Galatrix","plays":83864,"hash":"ba860d338db46f1678801ee8b4bf4fea","page":"https://www.wgplayground.com/game/galatrix/legends-arena","period":"all","thumb":"wg-thumbs/31.jpg"},{"rank":32,"name":"The Last Tiger: Tank Simulator","zhName":"最后的老虎：坦克模拟","zhDesc":"驾驶坦克在战场推进，体验炮击与装甲对抗。","catEn":"Action","catZh":"动作","by":"GAMEPUSH","plays":82315,"hash":"84bb586ce17ec6fb916723a7bf9761d6","page":"https://www.wgplayground.com/game/gamepush/the-last-tiger-tank-simulator","period":"all","thumb":"wg-thumbs/32.jpg"},{"rank":33,"name":"Kind Shelter - Animal Care and Treatment","zhName":"爱心收容所","zhDesc":"给流浪猫狗检查、治疗、洗澡、打扮的 ASMR 照顾游戏。","catEn":"Dress-up and Fashion","catZh":"换装","by":"Welwise Studio","plays":54202,"hash":"7034541a53230ba7f393494eed291431","page":"https://www.wgplayground.com/game/welwise-studio/kind-shelter-animal-care-and-treatment","period":"all","thumb":"wg-thumbs/33.jpg"},{"rank":34,"name":"Battle Royale Simulator","zhName":"大逃杀模拟器","zhDesc":"3D 跳伞大逃杀，落地搜物资、淘汰对手。","catEn":"Action","catZh":"动作","by":"Galatrix","plays":51120,"hash":"9eec77a41e5cd23f93753bc1b7280160","page":"https://www.wgplayground.com/game/galatrix/battle-royale-simulator","period":"all","thumb":"wg-thumbs/34.jpg"},{"rank":35,"name":"MathPup Math Adventure 3","zhName":"数学小狗 3","zhDesc":"数学小狗第三作，用加减法闯关。","catEn":"Educational","catZh":"教育","by":"MathNook","plays":49644,"hash":"2f507b4f3346b2cbcf33334eabd5ccac","page":"https://www.wgplayground.com/game/mathnook/mathpup-math-adventure-3","period":"all","thumb":"wg-thumbs/35.jpg"},{"rank":36,"name":"Ping Pong Air","zhName":"空中乒乓","zhDesc":"休闲乒乓球，多种球拍和奖励模式。","catEn":"Arcade","catZh":"街机","by":"GAMEPUSH","plays":49633,"hash":"f2d8bc1acb2f450d3d5a3c150301cd0c","page":"https://www.wgplayground.com/game/gamepush/ping-pong-air","period":"all","thumb":"wg-thumbs/36.jpg"},{"rank":37,"name":"Bunnyhop and Surf Maps","zhName":"连跳与滑翔","zhDesc":"CS 经典连跳与滑翔地图，在线竞速。","catEn":"Simulation","catZh":"模拟","by":"GAMEPUSH","plays":22060,"hash":"873ccd109364df337a602e5acae39a87","page":"https://www.wgplayground.com/game/gamepush/bunnyhop-and-surf-maps","period":"month","thumb":"wg-thumbs/37.jpg"},{"rank":38,"name":"Saws key","zhName":"锯片钥匙","zhDesc":"收集钥匙、躲开锯片，找到下一关的门。","catEn":"Action","catZh":"动作","by":"Zorlex","plays":21820,"hash":"86f9b28e3df0f908181b6db7be1e2eb9","page":"https://www.wgplayground.com/game/zorlex/saws-key","period":"month","thumb":"wg-thumbs/38.jpg"},{"rank":39,"name":"Color Race Obby","zhName":"色彩跑酷","zhDesc":"Roblox 风格色彩跑酷，躲障碍、抢终点。","catEn":"Arcade","catZh":"街机","by":"GAMEPUSH","plays":14482,"hash":"511cd50bc2f711b97eba2e707817f6ff","page":"https://www.wgplayground.com/game/gamepush/color-race-obby","period":"month","thumb":"wg-thumbs/39.jpg"},{"rank":40,"name":"Snow Jump","zhName":"雪地跳跃","zhDesc":"冰雪世界平台跳跃，躲陷阱、吃加速。","catEn":"Action","catZh":"动作","by":"Zorlex","plays":13316,"hash":"a86905b05f6442b940e2cda034a728c6","page":"https://www.wgplayground.com/game/zorlex/snow-jump","period":"month","thumb":"wg-thumbs/40.jpg"},{"rank":41,"name":"Two Archers: Bow Duel","zhName":"双弓对决","zhDesc":"双弓箭手对决，瞄准、蓄力、对射。","catEn":"Arcade","catZh":"街机","by":"GAMEPUSH","plays":11520,"hash":"8b8955a29ec7e1ae4020b00008305e84","page":"https://www.wgplayground.com/game/gamepush/two-archers-bow-duel","period":"month","thumb":"wg-thumbs/41.jpg"},{"rank":42,"name":"Parkour Obby: Jump to Victory","zhName":"跑酷胜利","zhDesc":"跑酷障碍赛，跳平台、躲陷阱、找正确路线。","catEn":"Arcade","catZh":"街机","by":"GAMEPUSH","plays":11313,"hash":"e2710a8802d9840dceab65dcf99487bb","page":"https://www.wgplayground.com/game/gamepush/parkour-obby-jump-to-victory","period":"month","thumb":"wg-thumbs/42.jpg"},{"rank":43,"name":"Missiles and Drones: Strike On Military Base","zhName":"导弹与无人机","zhDesc":"指挥导弹和无人机，精确打击军事基地。","catEn":"Simulation","catZh":"模拟","by":"GAMEPUSH","plays":8843,"hash":"6d792f0bac138b4e421791373709de5e","page":"https://www.wgplayground.com/game/gamepush/missiles-and-drones-strike-on-military-base","period":"month","thumb":"wg-thumbs/43.jpg"},{"rank":44,"name":"Supermarket Simulator: Dream Store","zhName":"超市模拟器","zhDesc":"从货架、商品到员工，经营一家超市。","catEn":"Simulation","catZh":"模拟","by":"GAMEPUSH","plays":8719,"hash":"86800349c3742f72cca18799a3aff1f0","page":"https://www.wgplayground.com/game/gamepush/supermarket-simulator-dream-store","period":"month","thumb":"wg-thumbs/44.jpg"},{"rank":45,"name":"Real Car Simulator Traffic Games","zhName":"真实汽车模拟","zhDesc":"在城市车流中驾驶真实车辆，遵守路况。","catEn":"Simulation","catZh":"模拟","by":"GMG Studios","plays":8704,"hash":"7e067c8cf16d816dfc2bd93fadf2ccab","page":"https://www.wgplayground.com/game/gmg-studios/real-car-simulator-traffic-games","period":"month","thumb":"wg-thumbs/45.jpg"},{"rank":46,"name":"The Metro Anomaly","zhName":"地铁异常","zhDesc":"废弃地铁里的恐怖迷宫，扭曲现实、不断重来。","catEn":"Mystery","catZh":"悬疑","by":"GAMEPUSH","plays":7896,"hash":"82c81c0a25fb49983a8293f5a7df5276","page":"https://www.wgplayground.com/game/gamepush/the-metro-anomaly","period":"month","thumb":"wg-thumbs/46.jpg"},{"rank":47,"name":"Hill Travel 3D","zhName":"山地越野 3D","zhDesc":"驾驶越野车爬过草地、沙地、泥地、岩石和雪地。","catEn":"Simulation","catZh":"模拟","by":"GAMEPUSH","plays":7890,"hash":"0760f294a69630da977fb6ccc48da6b5","page":"https://www.wgplayground.com/game/gamepush/hill-travel-3d","period":"month","thumb":"wg-thumbs/47.jpg"},{"rank":48,"name":"Onet Connect: Pika Link","zhName":"皮卡连连看","zhDesc":"可爱连连看，三线内连接相同图案，限时闯关。","catEn":"Puzzles","catZh":"解谜","by":"GMG Studios","plays":7351,"hash":"72bd49d2f723ec259990676bbcb9b638","page":"https://www.wgplayground.com/game/gmg-studios/onet-connect-pika-link","period":"month","thumb":"wg-thumbs/48.jpg"}];
+const CATS = ['全部', ...Array.from(new Set(GAMES.map(g => g.catZh)))];
+
+function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function heat(n){
+  if(n >= 1e8) return (n/1e8).toFixed(1).replace(/\.0$/,'') + ' 亿';
+  if(n >= 1e4) return (n/1e4).toFixed(1).replace(/\.0$/,'') + ' 万';
+  return n.toLocaleString('zh-CN');
+}
+function cardHTML(g, idx){
+  return `<button class="card" data-play data-index="${idx}" aria-label="试玩 ${esc(g.zhName)}">
+    <span class="cover"><img src="${g.thumb}" alt="${esc(g.zhName)} 封面" loading="${g.rank <= 12 ? 'eager' : 'lazy'}"><span class="rank">#${String(g.rank).padStart(2,'0')}</span><span class="ad">AD / WG</span>${g.period === 'month' ? '<span class="fresh">本月新热</span>' : ''}</span>
+    <span class="body"><h3><span>${esc(g.zhName)}</span><span class="en">${esc(g.name)}</span></h3><p class="desc">${esc(g.zhDesc)}</p><span class="meta"><span class="cat">${esc(g.catZh)}</span><span class="heat">${heat(g.plays)} 次</span><span class="dev">${esc(g.by)}</span></span><span class="play">试玩</span></span>
+  </button>`;
+}
+function render(cat){
+  const list = cat === '全部' ? GAMES : GAMES.filter(g => g.catZh === cat);
+  document.getElementById('grid').innerHTML = list.map((g) => cardHTML(g, GAMES.indexOf(g))).join('');
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
+  document.getElementById('chips').querySelector('[data-cat="'+cat+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function initChips(){
+  const counts = {};
+  GAMES.forEach(g => counts[g.catZh] = (counts[g.catZh] || 0) + 1);
+  document.getElementById('chips').innerHTML = CATS.map(c => `<button class="chip${c === '全部' ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<em>${c === '全部' ? GAMES.length : counts[c]}</em></button>`).join('');
+  document.getElementById('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if(b) render(b.dataset.cat);
+  });
+}
+initChips();
+render('全部');
+
+const stage = document.getElementById('stage'), frame = document.getElementById('frame'), title = document.getElementById('stage-title');
+const fallback = document.getElementById('fallback'), note = document.getElementById('load-note');
+let loadTimer = 0, hideTimer = 0;
+function closeStage(){
+  stage.classList.remove('open');
+  frame.src = 'about:blank';
+  document.body.style.overflow = '';
+  note.style.display = 'block';
+  clearTimeout(loadTimer); clearTimeout(hideTimer);
+}
+document.getElementById('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-play]');
+  if(!b) return;
+  const g = GAMES[Number(b.dataset.index)];
+  title.textContent = g.zhName + ' · ' + g.name;
+  fallback.href = g.page;
+  note.style.display = 'block';
+  note.textContent = '正在加载 · 若出现 WG 的安全验证，稍等或点右下角原站';
+  clearTimeout(loadTimer); clearTimeout(hideTimer);
+  loadTimer = setTimeout(() => { note.style.display = 'none'; }, 4500);
+  frame.src = 'https://play.wgplayground.com/ifr/' + g.hash;
+  stage.classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+document.getElementById('stage-close').addEventListener('click', closeStage);
+stage.addEventListener('click', e => { if(e.target === stage) closeStage(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && stage.classList.contains('open')) closeStage(); });
+frame.addEventListener('load', () => {
+  if(frame.src && frame.src !== 'about:blank'){
+    clearTimeout(loadTimer); clearTimeout(hideTimer);
+    note.textContent = '已加载 · 广告由 WGPlayground 提供';
+    hideTimer = setTimeout(() => { note.style.display = 'none'; }, 1400);
+  }
+});
+</script>
+</body>
+</html>

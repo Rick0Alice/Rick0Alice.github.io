@@ -1,0 +1,5 @@
+# 本地镜像的临时文件，不入库
+.tcb-list.json
+__auth/
+cloud-admin/
+data/
